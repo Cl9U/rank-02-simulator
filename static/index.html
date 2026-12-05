@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exam Rank 02</title>
+  <link rel="stylesheet" href="/static/vendor/monaco/min/vs/editor/editor.main.css">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/vendor/monaco/min/vs/loader.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#exam"><span>42</span> Exam Rank 02</a>
+    <nav aria-label="Mode">
+      <a href="#exam">Exam</a><a href="#practice">Practice</a><a href="#history">History</a>
+    </nav>
+    <div class="clock"><span id="clock-label">Exam time</span><strong id="clock" role="timer">03:00:00</strong></div>
+  </header>
+  <main>
+    <p id="message" role="alert" hidden></p>
+    <section id="welcome" class="panel welcome" hidden>
+      <p class="level">Timed exam</p>
+      <h1 id="exam-heading">Exam Rank 02</h1>
+      <p id="exam-summary">Solve one C exercise per level. A passing submission unlocks the next level.</p>
+      <p id="exam-outcome" aria-live="polite" hidden></p>
+      <form id="start-form">
+        <label for="minutes">Duration in minutes</label>
+        <input type="number" id="minutes" value="180" min="1" max="1440" required>
+        <button>Start exam</button>
+      </form>
+    </section>
+    <section id="practice" class="panel picker" hidden>
+      <label for="exercise-select">Practice exercise</label>
+      <select id="exercise-select"></select>
+      <label class="retry-toggle"><input type="checkbox" id="retry-failed"> Retry failed</label>
+      <p id="retry-status" role="status" hidden></p>
+    </section>
+    <section id="workspace" hidden>
+      <article class="panel subject">
+        <p id="level" class="level"></p>
+        <h1 id="exercise-name"></h1>
+        <dl>
+          <div><dt>Expected files</dt><dd id="expected"></dd></div>
+          <div><dt>Allowed functions</dt><dd id="allowed"></dd></div>
+        </dl>
+        <div id="subject"></div>
+      </article>
+      <section class="panel code" aria-labelledby="editor-title">
+        <div class="editor-heading">
+          <h2 id="editor-title">Source files</h2>
+          <button id="focus-editor" type="button" aria-pressed="false">Focus editor</button>
+        </div>
+        <div id="files" aria-label="Files"></div>
+        <div class="editor-frame"><div id="editor"></div></div>
+        <details id="editor-help">
+          <summary>Editor shortcuts</summary>
+          <p>Use ⌘ in place of Ctrl on Mac unless noted.</p>
+          <ul>
+            <li><kbd>Ctrl</kbd> + <kbd>Space</kbd> — show suggestions, including on Mac</li>
+            <li><kbd>Ctrl</kbd> + <kbd>S</kbd> — save draft</li>
+            <li><kbd>Ctrl</kbd> + <kbd>F</kbd> — find in file</li>
+            <li><kbd>Ctrl</kbd> + <kbd>/</kbd> — toggle line comment</li>
+            <li><kbd>Ctrl</kbd> + <kbd>D</kbd> — select the next match</li>
+            <li><kbd>F1</kbd> — open the command palette</li>
+            <li><kbd>Ctrl</kbd> + <kbd>M</kbd> — toggle Tab focus (Ctrl+Shift+M on Mac)</li>
+          </ul>
+        </details>
+        <footer class="actions">
+          <button id="submit">Submit</button>
+          <button id="restart" type="button" hidden>Restart exam</button>
+        </footer>
+        <div id="result" aria-live="polite" hidden></div>
+      </section>
+    </section>
+    <section id="history" class="panel history" hidden>
+      <h1>Submission history</h1>
+      <p id="empty-history" hidden>No submissions yet.</p>
+      <div class="table-wrap">
+        <table id="history-table">
+          <thead><tr><th>Submitted</th><th>Mode</th><th>Exercise</th><th>Level</th><th>Time on exercise</th><th>Result</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,701 @@
+[
+  {
+    "id": "first_word",
+    "level": 1,
+    "name": "first_word",
+    "expected": "first_word.c",
+    "allowed": "write",
+    "files": [
+      "first_word.c"
+    ],
+    "description": "Write a program that takes a string and displays its first word, followed by a\nnewline.\n\nA word is a section of string delimited by spaces/tabs or by the start/end of\nthe string.\n\nIf the number of parameters is not 1, or if there are no words, simply display\na newline.\n\nExamples:\n\n$> ./first_word \"FOR PONY\" | cat -e\nFOR$\n$> ./first_word \"this        ...    is sparta, then again, maybe    not\" | cat -e\nthis$\n$> ./first_word \"   \" | cat -e\n$\n$> ./first_word \"a\" \"b\" | cat -e\n$\n$> ./first_word \"  lorem,ipsum  \" | cat -e\nlorem,ipsum$\n$>",
+    "malloc": false
+  },
+  {
+    "id": "fizzbuzz",
+    "level": 1,
+    "name": "fizzbuzz",
+    "expected": "fizzbuzz.c",
+    "allowed": "write",
+    "files": [
+      "fizzbuzz.c"
+    ],
+    "description": "Write a program that prints the numbers from 1 to 100, each separated by a\nnewline.\n\nIf the number is a multiple of 3, it prints 'fizz' instead.\n\nIf the number is a multiple of 5, it prints 'buzz' instead.\n\nIf the number is both a multiple of 3 and a multiple of 5, it prints 'fizzbuzz' instead.\n\nExample:\n\n$>./fizzbuzz\n1\n2\nfizz\n4\nbuzz\nfizz\n7\n8\nfizz\nbuzz\n11\nfizz\n13\n14\nfizzbuzz\n[...]\n97\n98\nfizz\nbuzz\n$>",
+    "malloc": false
+  },
+  {
+    "id": "ft_strcpy",
+    "level": 1,
+    "name": "ft_strcpy",
+    "expected": "ft_strcpy.c",
+    "allowed": "None",
+    "files": [
+      "ft_strcpy.c"
+    ],
+    "description": "Reproduce the behavior of the function strcpy (man strcpy).\n\nYour function must be declared as follows:\n\nchar    *ft_strcpy(char *s1, char *s2);\n\nExample\nft_strcpy(dst, \"abc\") → dst points to \"abc\" after copying, and the function returns dst.",
+    "malloc": false
+  },
+  {
+    "id": "ft_strlen",
+    "level": 1,
+    "name": "ft_strlen",
+    "expected": "ft_strlen.c",
+    "allowed": "None",
+    "files": [
+      "ft_strlen.c"
+    ],
+    "description": "Write a function that returns the length of a string.\n\nYour function must be declared as follows:\n\nint\tft_strlen(char *str);\n\nExample\nft_strlen(\"abc\") → 3.",
+    "malloc": false
+  },
+  {
+    "id": "ft_swap",
+    "level": 1,
+    "name": "ft_swap",
+    "expected": "ft_swap.c",
+    "allowed": "None",
+    "files": [
+      "ft_swap.c"
+    ],
+    "description": "Write a function that swaps the contents of two integers the adresses of which\nare passed as parameters.\n\nYour function must be declared as follows:\n\nvoid\tft_swap(int *a, int *b);\n\nExample\nIf a = 3 and b = -7, ft_swap(&a, &b) leaves a = -7 and b = 3.",
+    "malloc": false
+  },
+  {
+    "id": "putstr",
+    "level": 1,
+    "name": "ft_putstr",
+    "expected": "ft_putstr.c",
+    "allowed": "write",
+    "files": [
+      "ft_putstr.c"
+    ],
+    "description": "Write a function that displays a string on the standard output.\n\nThe pointer passed to the function contains the address of the string's first\ncharacter.\n\nYour function must be declared as follows:\n\nvoid\tft_putstr(char *str);\n\nExample\nft_putstr(\"abc\") writes abc to standard output without a newline.",
+    "malloc": false
+  },
+  {
+    "id": "repeat_alpha",
+    "level": 1,
+    "name": "repeat_alpha",
+    "expected": "repeat_alpha.c",
+    "allowed": "write",
+    "files": [
+      "repeat_alpha.c"
+    ],
+    "description": "Write a program called repeat_alpha that takes a string and display it\nrepeating each alphabetical character as many times as its alphabetical index,\nfollowed by a newline.\n\n'a' becomes 'a', 'b' becomes 'bb', 'e' becomes 'eeeee', etc...\n\nCase remains unchanged.\n\nIf the number of arguments is not 1, just display a newline.\n\nExamples:\n\n$>./repeat_alpha \"abc\"\nabbccc\n$>./repeat_alpha \"Alex.\" | cat -e\nAlllllllllllleeeeexxxxxxxxxxxxxxxxxxxxxxxx.$\n$>./repeat_alpha 'abacadaba 42!' | cat -e\nabbacccaddddabba 42!$\n$>./repeat_alpha | cat -e\n$\n$>\n$>./repeat_alpha \"\" | cat -e\n$\n$>",
+    "malloc": false
+  },
+  {
+    "id": "rev_print",
+    "level": 1,
+    "name": "rev_print",
+    "expected": "rev_print.c",
+    "allowed": "write",
+    "files": [
+      "rev_print.c"
+    ],
+    "description": "Write a program that takes a string, and displays the string in reverse\nfollowed by a newline.\n\nIf the number of parameters is not 1, the program displays a newline.\n\nExamples:\n\n$> ./rev_print \"zaz\" | cat -e\nzaz$\n$> ./rev_print \"dub0 a POIL\" | cat -e\nLIOP a 0bud$\n$> ./rev_print | cat -e\n$",
+    "malloc": false
+  },
+  {
+    "id": "rot_13",
+    "level": 1,
+    "name": "rot_13",
+    "expected": "rot_13.c",
+    "allowed": "write",
+    "files": [
+      "rot_13.c"
+    ],
+    "description": "Write a program that takes a string and displays it, replacing each of its\nletters by the letter 13 spaces ahead in alphabetical order.\n\n'z' becomes 'm' and 'Z' becomes 'M'. Case remains unaffected.\n\nThe output will be followed by a newline.\n\nIf the number of arguments is not 1, the program displays a newline.\n\nExample:\n\n$>./rot_13 \"abc\"\nnop\n$>./rot_13 \"My horse is Amazing.\" | cat -e\nZl ubefr vf Nznmvat.$\n$>./rot_13 \"AkjhZ zLKIJz , 23y \" | cat -e\nNxwuM mYXVWm , 23l $\n$>./rot_13 | cat -e\n$\n$>\n$>./rot_13 \"\" | cat -e\n$\n$>",
+    "malloc": false
+  },
+  {
+    "id": "rotone",
+    "level": 1,
+    "name": "rotone",
+    "expected": "rotone.c",
+    "allowed": "write",
+    "files": [
+      "rotone.c"
+    ],
+    "description": "Write a program that takes a string and displays it, replacing each of its\nletters by the next one in alphabetical order.\n\n'z' becomes 'a' and 'Z' becomes 'A'. Case remains unaffected.\n\nThe output will be followed by a \\n.\n\nIf the number of arguments is not 1, the program displays \\n.\n\nExample:\n\n$>./rotone \"abc\"\nbcd\n$>./rotone \"Les stagiaires du staff ne sentent pas toujours tres bon.\" | cat -e\nMft tubhjbjsft ev tubgg of tfoufou qbt upvkpvst usft cpo.$\n$>./rotone \"AkjhZ zLKIJz , 23y \" | cat -e\nBlkiA aMLJKa , 23z $\n$>./rotone | cat -e\n$\n$>\n$>./rotone \"\" | cat -e\n$\n$>",
+    "malloc": false
+  },
+  {
+    "id": "search_and_replace",
+    "level": 1,
+    "name": "search_and_replace",
+    "expected": "search_and_replace.c",
+    "allowed": "write, exit",
+    "files": [
+      "search_and_replace.c"
+    ],
+    "description": "Write a program called search_and_replace that takes 3 arguments, the first\narguments is a string in which to replace a letter (2nd argument) by\nanother one (3rd argument).\n\nIf the number of arguments is not 3, just display a newline.\n\nIf the second argument is not contained in the first one (the string)\nthen the program simply rewrites the string followed by a newline.\n\nExamples:\n$>./search_and_replace \"Papache est un sabre\" \"a\" \"o\"\nPopoche est un sobre\n$>./search_and_replace \"zaz\" \"art\" \"zul\" | cat -e\n$\n$>./search_and_replace \"zaz\" \"r\" \"u\" | cat -e\nzaz$\n$>./search_and_replace \"jacob\" \"a\" \"b\" \"c\" \"e\" | cat -e\n$\n$>./search_and_replace \"ZoZ eT Dovid oiME le METol.\" \"o\" \"a\" | cat -e\nZaZ eT David aiME le METal.$\n$>./search_and_replace \"wNcOre Un ExEmPle Pas Facilw a Ecrirw \" \"w\" \"e\" | cat -e\neNcOre Un ExEmPle Pas Facile a Ecrire $",
+    "malloc": false
+  },
+  {
+    "id": "ulstr",
+    "level": 1,
+    "name": "ulstr",
+    "expected": "ulstr.c",
+    "allowed": "write",
+    "files": [
+      "ulstr.c"
+    ],
+    "description": "Write a program that takes a string and reverses the case of all its letters.\nOther characters remain unchanged.\n\nYou must display the result followed by a '\\n'.\n\nIf the number of arguments is not 1, the program displays '\\n'.\n\nExamples :\n\n$>./ulstr \"L'eSPrit nE peUt plUs pRogResSer s'Il staGne et sI peRsIsTent VAnIte et auto-justification.\" | cat -e\nl'EspRIT Ne PEuT PLuS PrOGrESsER S'iL STAgNE ET Si PErSiStENT vaNiTE ET AUTO-JUSTIFICATION.$\n$>./ulstr \"S'enTOuRer dE sECreT eSt uN sIGnE De mAnQuE De coNNaiSSanCe.  \" | cat -e\ns'ENtoUrER De SecREt EsT Un SigNe dE MaNqUe dE COnnAIssANcE.  $\n$>./ulstr \"3:21 Ba  tOut  moUn ki Ka di KE m'en Ka fe fot\" | cat -e\n3:21 bA  ToUT  MOuN KI kA DI ke M'EN kA FE FOT$\n$>./ulstr | cat -e\n$",
+    "malloc": false
+  },
+  {
+    "id": "alpha_mirror",
+    "level": 2,
+    "name": "alpha_mirror",
+    "expected": "alpha_mirror.c",
+    "allowed": "write",
+    "files": [
+      "alpha_mirror.c"
+    ],
+    "description": "Write a program called alpha_mirror that takes a string and displays this string\nafter replacing each alphabetical character by the opposite alphabetical\ncharacter, followed by a newline.\n\n'a' becomes 'z', 'Z' becomes 'A'\n'd' becomes 'w', 'M' becomes 'N'\n\nand so on.\n\nCase is not changed.\n\nIf the number of arguments is not 1, display only a newline.\n\nExamples:\n\n$>./alpha_mirror \"abc\"\nzyx\n$>./alpha_mirror \"My horse is Amazing.\" | cat -e\nNb slihv rh Znzarmt.$\n$>./alpha_mirror | cat -e\n$\n$>",
+    "malloc": false
+  },
+  {
+    "id": "camel_to_snake",
+    "level": 2,
+    "name": "camel_to_snake",
+    "expected": "camel_to_snake.c",
+    "allowed": "malloc, realloc, write",
+    "files": [
+      "camel_to_snake.c"
+    ],
+    "description": "Write a program that takes a single string in lowerCamelCase format\nand converts it into a string in snake_case format.\n\nA lowerCamelCase string is a string where each word begins with a capital letter\nexcept for the first one.\n\nA snake_case string is a string where each word is in lower case, separated by\nan underscore \"_\".\n\nExamples:\n$>./camel_to_snake \"hereIsACamelCaseWord\"\nhere_is_a_camel_case_word\n$>./camel_to_snake \"helloWorld\" | cat -e\nhello_world$\n$>./camel_to_snake | cat -e\n$",
+    "malloc": true
+  },
+  {
+    "id": "do_op",
+    "level": 2,
+    "name": "do_op",
+    "expected": "*.c, *.h",
+    "allowed": "atoi, printf, write",
+    "files": [
+      "do_op.c",
+      "do_op.h"
+    ],
+    "description": "Write a program that takes three strings:\n- The first and the third one are representations of base-10 signed integers\n  that fit in an int.\n- The second one is an arithmetic operator chosen from: + - * / %\n\nThe program must display the result of the requested arithmetic operation,\nfollowed by a newline. If the number of parameters is not 3, the program\njust displays a newline.\n\nYou can assume the string have no mistakes or extraneous characters. Negative\nnumbers, in input or output, will have one and only one leading '-'. The\nresult of the operation fits in an int.\n\nExamples:\n\n$> ./do_op \"123\" \"*\" 456 | cat -e\n56088$\n$> ./do_op \"9828\" \"/\" 234 | cat -e\n42$\n$> ./do_op \"1\" \"+\" \"-43\" | cat -e\n-42$\n$> ./do_op | cat -e\n$",
+    "malloc": false,
+    "optional": [
+      "do_op.h"
+    ]
+  },
+  {
+    "id": "ft_atoi",
+    "level": 2,
+    "name": "ft_atoi",
+    "expected": "ft_atoi.c",
+    "allowed": "None",
+    "files": [
+      "ft_atoi.c"
+    ],
+    "description": "Write a function that converts the string argument str to an integer (type int)\nand returns it.\n\nIt works much like the standard atoi(const char *str) function, see the man.\n\nYour function must be declared as follows:\n\nint\tft_atoi(const char *str);\n\nExample\nft_atoi(\"  -42cats\") → -42.",
+    "malloc": false
+  },
+  {
+    "id": "ft_strcmp",
+    "level": 2,
+    "name": "ft_strcmp",
+    "expected": "ft_strcmp.c",
+    "allowed": "None",
+    "files": [
+      "ft_strcmp.c"
+    ],
+    "description": "Reproduce the behavior of the function strcmp (man strcmp).\n\nYour function must be declared as follows:\n\nint    ft_strcmp(char *s1, char *s2);\n\nExample\nft_strcmp(\"abc\", \"abd\") returns a negative number.",
+    "malloc": false
+  },
+  {
+    "id": "ft_strcspn",
+    "level": 2,
+    "name": "ft_strcspn",
+    "expected": "ft_strcspn.c",
+    "allowed": "None",
+    "files": [
+      "ft_strcspn.c"
+    ],
+    "description": "Reproduce exactly the behavior of the function strcspn\n(man strcspn).\n\nThe function should be prototyped as follows:\n\nsize_t\tft_strcspn(const char *s, const char *reject);\n\nExample\nft_strcspn(\"abcde\", \"dx\") → 3.",
+    "malloc": false
+  },
+  {
+    "id": "ft_strdup",
+    "level": 2,
+    "name": "ft_strdup",
+    "expected": "ft_strdup.c",
+    "allowed": "malloc",
+    "files": [
+      "ft_strdup.c"
+    ],
+    "description": "Reproduce the behavior of the function strdup (man strdup).\n\nYour function must be declared as follows:\n\nchar    *ft_strdup(char *src);\n\nExample\nft_strdup(\"abc\") returns an independently allocated string containing \"abc\".",
+    "malloc": true
+  },
+  {
+    "id": "ft_strpbrk",
+    "level": 2,
+    "name": "ft_strpbrk",
+    "expected": "ft_strpbrk.c",
+    "allowed": "None",
+    "files": [
+      "ft_strpbrk.c"
+    ],
+    "description": "Reproduce exactly the behavior of the function strpbrk\n(man strpbrk).\n\nThe function should be prototyped as follows:\n\nchar\t*ft_strpbrk(const char *s1, const char *s2);\n\nExample\nft_strpbrk(\"hello\", \"zxoe\") returns a pointer to the e in the first string.",
+    "malloc": false
+  },
+  {
+    "id": "ft_strrev",
+    "level": 2,
+    "name": "ft_strrev",
+    "expected": "ft_strrev.c",
+    "allowed": "None",
+    "files": [
+      "ft_strrev.c"
+    ],
+    "description": "Write a function that reverses (in-place) a string.\n\nIt must return its parameter.\n\nYour function must be declared as follows:\n\nchar    *ft_strrev(char *str);\n\nExample\nGiven a writable \"abc\", ft_strrev changes it to \"cba\" and returns its address.",
+    "malloc": false
+  },
+  {
+    "id": "ft_strspn",
+    "level": 2,
+    "name": "ft_strspn",
+    "expected": "ft_strspn.c",
+    "allowed": "None",
+    "files": [
+      "ft_strspn.c"
+    ],
+    "description": "Reproduce exactly the behavior of the strspn function \n(man strspn).\n\nThe function should be prototyped as follows:\n\nsize_t\tft_strspn(const char *s, const char *accept);\n\nExample\nft_strspn(\"abac\", \"ab\") → 3.",
+    "malloc": false
+  },
+  {
+    "id": "inter",
+    "level": 2,
+    "name": "inter",
+    "expected": "inter.c",
+    "allowed": "write",
+    "files": [
+      "inter.c"
+    ],
+    "description": "Write a program that takes two strings and prints the distinct characters they share, in the order they first appear in the first string. End with a newline. With any argument count other than two, print a newline.\n\nExample\n./inter \"banana\" \"ananas\" prints an, followed by a newline."
+  },
+  {
+    "id": "is_power_of_2",
+    "level": 2,
+    "name": "is_power_of_2",
+    "expected": "is_power_of_2.c",
+    "allowed": "None",
+    "files": [
+      "is_power_of_2.c"
+    ],
+    "description": "Write a function that determines if a given number is a power of 2.\n\nThis function returns 1 if the given number is a power of 2, otherwise it returns 0.\n\nYour function must be declared as follows:\n\nint\t    is_power_of_2(unsigned int n);\n\nExample\nis_power_of_2(8) → 1. is_power_of_2(6) → 0.",
+    "malloc": false
+  },
+  {
+    "id": "last_word",
+    "level": 2,
+    "name": "last_word",
+    "expected": "last_word.c",
+    "allowed": "write",
+    "files": [
+      "last_word.c"
+    ],
+    "description": "Write a program that takes a string and displays its last word followed by a \\n.\n\nA word is a section of string delimited by spaces/tabs or by the start/end of\nthe string.\n\nIf the number of parameters is not 1, or there are no words, display a newline.\n\nExample:\n\n$> ./last_word \"FOR PONY\" | cat -e\nPONY$\n$> ./last_word \"this        ...       is sparta, then again, maybe    not\" | cat -e\nnot$\n$> ./last_word \"   \" | cat -e\n$\n$> ./last_word \"a\" \"b\" | cat -e\n$\n$> ./last_word \"  lorem,ipsum  \" | cat -e\nlorem,ipsum$\n$>",
+    "malloc": false
+  },
+  {
+    "id": "max",
+    "level": 2,
+    "name": "max",
+    "expected": "max.c",
+    "allowed": "None",
+    "files": [
+      "max.c"
+    ],
+    "description": "Write the following function:\n\nint\t\tmax(int* tab, unsigned int len);\n\nThe first parameter is an array of int, the second is the number of elements in\nthe array.\n\nThe function returns the largest number found in the array.\n\nIf the array is empty, the function returns 0.\n\nExample\nmax({-8, -2, -19}, 3) → -2.",
+    "malloc": false
+  },
+  {
+    "id": "print_bits",
+    "level": 2,
+    "name": "print_bits",
+    "expected": "print_bits.c",
+    "allowed": "write",
+    "files": [
+      "print_bits.c"
+    ],
+    "description": "Write a function that takes a byte, and prints it in binary WITHOUT A NEWLINE\nAT THE END.\n\nYour function must be declared as follows:\n\nvoid\tprint_bits(unsigned char octet);\n\nExample, if you pass 2 to print_bits, it will print \"00000010\"",
+    "malloc": false
+  },
+  {
+    "id": "reverse_bits",
+    "level": 2,
+    "name": "reverse_bits",
+    "expected": "reverse_bits.c",
+    "allowed": "None",
+    "files": [
+      "reverse_bits.c"
+    ],
+    "description": "Write a function that takes a byte, reverses it, bit by bit (like the\nexample) and returns the result.\n\nYour function must be declared as follows:\n\nunsigned char\treverse_bits(unsigned char octet);\n\nExample:\n\n  1 byte\n_____________\n 0010  0110\n\t ||\n\t \\/\n 0110  0100",
+    "malloc": false
+  },
+  {
+    "id": "snake_to_camel",
+    "level": 2,
+    "name": "snake_to_camel",
+    "expected": "snake_to_camel.c",
+    "allowed": "malloc, free, realloc, write",
+    "files": [
+      "snake_to_camel.c"
+    ],
+    "description": "Write a program that takes a single string in snake_case format\nand converts it into a string in lowerCamelCase format.\n\nA snake_case string is a string where each word is in lower case, separated by\nan underscore \"_\".\n\nA lowerCamelCase string is a string where each word begins with a capital letter\nexcept for the first one.\n\nExamples:\n$>./snake_to_camel \"here_is_a_snake_case_word\"\nhereIsASnakeCaseWord\n$>./snake_to_camel \"hello_world\" | cat -e\nhelloWorld$\n$>./snake_to_camel | cat -e\n$",
+    "malloc": true
+  },
+  {
+    "id": "swap_bits",
+    "level": 2,
+    "name": "swap_bits",
+    "expected": "swap_bits.c",
+    "allowed": "None",
+    "files": [
+      "swap_bits.c"
+    ],
+    "description": "Write a function that takes a byte, swaps its halves (like the example) and\nreturns the result.\n\nYour function must be declared as follows:\n\nunsigned char\tswap_bits(unsigned char octet);\n\nExample:\n\n  1 byte\n_____________\n 0100 | 0001\n     \\ /\n     / \\\n 0001 | 0100",
+    "malloc": false
+  },
+  {
+    "id": "union",
+    "level": 2,
+    "name": "union",
+    "expected": "union.c",
+    "allowed": "write",
+    "files": [
+      "union.c"
+    ],
+    "description": "Write a program that takes two strings and displays, without doubles, the\ncharacters that appear in either one of the strings.\n\nThe display will be in the order characters appear in the command line, and\nwill be followed by a \\n.\n\nIf the number of arguments is not 2, the program displays \\n.\n\nExample:\n\n$>./union zpadinton \"paqefwtdjetyiytjneytjoeyjnejeyj\" | cat -e\nzpadintoqefwjy$\n$>./union ddf6vewg64f gtwthgdwthdwfteewhrtag6h4ffdhsd | cat -e\ndf6vewg4thras$\n$>./union \"rien\" \"cette phrase ne cache rien\" | cat -e\nrienct phas$\n$>./union | cat -e\n$\n$>\n$>./union \"rien\" | cat -e\n$\n$>",
+    "malloc": false
+  },
+  {
+    "id": "wdmatch",
+    "level": 2,
+    "name": "wdmatch",
+    "expected": "wdmatch.c",
+    "allowed": "write",
+    "files": [
+      "wdmatch.c"
+    ],
+    "description": "Write a program that takes two strings and checks whether it's possible to\nwrite the first string with characters from the second string, while respecting\nthe order in which these characters appear in the second string.\n\nIf it's possible, the program displays the string, followed by a \\n, otherwise\nit simply displays a \\n.\n\nIf the number of arguments is not 2, the program displays a \\n.\n\nExamples:\n\n$>./wdmatch \"faya\" \"fgvvfdxcacpolhyghbreda\" | cat -e\nfaya$\n$>./wdmatch \"faya\" \"fgvvfdxcacpolhyghbred\" | cat -e\n$\n$>./wdmatch \"quarante deux\" \"qfqfsudf arzgsayns tsregfdgs sjytdekuoixq \" | cat -e\nquarante deux$\n$>./wdmatch \"error\" rrerrrfiiljdfxjyuifrrvcoojh | cat -e\n$\n$>./wdmatch | cat -e\n$",
+    "malloc": false
+  },
+  {
+    "id": "add_prime_sum",
+    "level": 3,
+    "name": "add_prime_sum",
+    "expected": "add_prime_sum.c",
+    "allowed": "write, exit",
+    "files": [
+      "add_prime_sum.c"
+    ],
+    "description": "Write a program that takes a positive integer as argument and displays the sum\nof all prime numbers inferior or equal to it followed by a newline.\n\nIf the number of arguments is not 1, or the argument is not a positive number,\njust display 0 followed by a newline.\n\nYes, the examples are right.\n\nExamples:\n\n$>./add_prime_sum 5\n10\n$>./add_prime_sum 7 | cat -e\n17$\n$>./add_prime_sum | cat -e\n0$\n$>",
+    "malloc": false
+  },
+  {
+    "id": "epur_str",
+    "level": 3,
+    "name": "epur_str",
+    "expected": "epur_str.c",
+    "allowed": "write",
+    "files": [
+      "epur_str.c"
+    ],
+    "description": "Write a program that takes a string, and displays this string with exactly one\nspace between words, with no spaces or tabs either at the beginning or the end,\nfollowed by a \\n.\n\nA \"word\" is defined as a part of a string delimited either by spaces/tabs, or\nby the start/end of the string.\n\nIf the number of arguments is not 1, or if there are no words to display, the\nprogram displays \\n.\n\nExample:\n\n$> ./epur_str \"See? It's easy to print the same thing\" | cat -e\nSee? It's easy to print the same thing$\n$> ./epur_str \" this        time it      will     be    more complex  . \" | cat -e\nthis time it will be more complex .$\n$> ./epur_str \"No S*** Sherlock...\" \"nAw S*** ShErLaWQ...\" | cat -e\n$\n$> ./epur_str \"\" | cat -e\n$\n$>",
+    "malloc": false
+  },
+  {
+    "id": "expand_str",
+    "level": 3,
+    "name": "expand_str",
+    "expected": "expand_str.c",
+    "allowed": "write",
+    "files": [
+      "expand_str.c"
+    ],
+    "description": "Write a program that takes a string and displays it with exactly three spaces\nbetween each word, with no spaces or tabs either at the beginning or the end,\nfollowed by a newline.\n\nA word is a section of string delimited either by spaces/tabs, or by the\nstart/end of the string.\n\nIf the number of parameters is not 1, or if there are no words, simply display\na newline.\n\nExamples:\n\n$> ./expand_str \"See? It's easy to print the same thing\" | cat -e\nSee?   It's   easy   to   print   the   same   thing$\n$> ./expand_str \" this        time it      will     be    more complex  \" | cat -e\nthis   time   it   will   be   more   complex$\n$> ./expand_str \"No S*** Sherlock...\" \"nAw S*** ShErLaWQ...\" | cat -e\n$\n$> ./expand_str \"\" | cat -e\n$\n$>",
+    "malloc": false
+  },
+  {
+    "id": "ft_atoi_base",
+    "level": 3,
+    "name": "ft_atoi_base",
+    "expected": "ft_atoi_base.c",
+    "allowed": "None",
+    "files": [
+      "ft_atoi_base.c"
+    ],
+    "description": "Write a function that converts the string argument str (base N <= 16)\nto an integer (base 10) and returns it.\n\nThe characters recognized in the input are: 0123456789abcdef\nThose are, of course, to be trimmed according to the requested base. For\nexample, base 4 recognizes \"0123\" and base 16 recognizes \"0123456789abcdef\".\n\nUppercase letters must also be recognized: \"12fdb3\" is the same as \"12FDB3\".\n\nMinus signs ('-') are interpreted only if they are the first character of the\nstring.\n\nYour function must be declared as follows:\n\nint\tft_atoi_base(const char *str, int str_base);\n\nExample\nft_atoi_base(\"-ff\", 16) → -255.",
+    "malloc": false
+  },
+  {
+    "id": "ft_list_size",
+    "level": 3,
+    "name": "ft_list_size",
+    "expected": "ft_list_size.c, ft_list.h",
+    "allowed": "None",
+    "files": [
+      "ft_list_size.c",
+      "ft_list.h"
+    ],
+    "description": "Write a function that returns the number of elements in the linked list that's\npassed to it.\n\nIt must be declared as follows:\n\nint\tft_list_size(t_list *begin_list);\n\nYou must use the following structure, and turn it in as a file called\nft_list.h:\n\ntypedef struct    s_list\n{\n    struct s_list *next;\n    void          *data;\n}                 t_list;\n\nExample\nA three-node list gives 3. An empty list gives 0.",
+    "malloc": false
+  },
+  {
+    "id": "ft_range",
+    "level": 3,
+    "name": "ft_range",
+    "expected": "ft_range.c",
+    "allowed": "malloc",
+    "files": [
+      "ft_range.c"
+    ],
+    "description": "Write the following function:\n\nint     *ft_range(int start, int end);\n\nIt must allocate (with malloc()) an array of integers, fill it with consecutive\nvalues that begin at start and end at end (Including start and end !), then\nreturn a pointer to the first value of the array.\n\nExamples:\n\n- With (1, 3) you will return an array containing 1, 2 and 3.\n- With (-1, 2) you will return an array containing -1, 0, 1 and 2.\n- With (0, 0) you will return an array containing 0.\n- With (0, -3) you will return an array containing 0, -1, -2 and -3.",
+    "malloc": true
+  },
+  {
+    "id": "ft_rrange",
+    "level": 3,
+    "name": "ft_rrange",
+    "expected": "ft_rrange.c",
+    "allowed": "malloc",
+    "files": [
+      "ft_rrange.c"
+    ],
+    "description": "Write the following function:\n\nint     *ft_rrange(int start, int end);\n\nIt must allocate (with malloc()) an array of integers, fill it with consecutive\nvalues that begin at end and end at start (Including start and end !), then\nreturn a pointer to the first value of the array.\n\nExamples:\n\n- With (1, 3) you will return an array containing 3, 2 and 1\n- With (-1, 2) you will return an array containing 2, 1, 0 and -1.\n- With (0, 0) you will return an array containing 0.\n- With (0, -3) you will return an array containing -3, -2, -1 and 0.",
+    "malloc": true
+  },
+  {
+    "id": "hidenp",
+    "level": 3,
+    "name": "hidenp",
+    "expected": "hidenp.c",
+    "allowed": "write",
+    "files": [
+      "hidenp.c"
+    ],
+    "description": "Write a program named hidenp that takes two strings and displays 1\nfollowed by a newline if the first string is hidden in the second one,\notherwise displays 0 followed by a newline.\n\nLet s1 and s2 be strings. We say that s1 is hidden in s2 if it's possible to\nfind each character from s1 in s2, in the same order as they appear in s1.\nAlso, the empty string is hidden in any string.\n\nIf the number of parameters is not 2, the program displays a newline.\n\nExamples :\n\n$>./hidenp \"fgex.;\" \"tyf34gdgf;'ektufjhgdgex.;.;rtjynur6\" | cat -e\n1$\n$>./hidenp \"abc\" \"2altrb53c.sse\" | cat -e\n1$\n$>./hidenp \"abc\" \"btarc\" | cat -e\n0$\n$>./hidenp | cat -e\n$\n$>",
+    "malloc": false
+  },
+  {
+    "id": "lcm",
+    "level": 3,
+    "name": "lcm",
+    "expected": "lcm.c",
+    "allowed": "None",
+    "files": [
+      "lcm.c"
+    ],
+    "description": "Write a function who takes two unsigned int as parameters and returns the\ncomputed LCM of those parameters.\n\nLCM (Lowest Common Multiple) of two non-zero integers is the smallest postive\ninteger divisible by the both integers.\n\nA LCM can be calculated in two ways:\n\n- You can calculate every multiples of each integers until you have a common\nmultiple other than 0\n\n- You can use the HCF (Highest Common Factor) of these two integers and\ncalculate as follows:\n\n\tLCM(x, y) = | x * y | / HCF(x, y)\n\n  | x * y | means \"Absolute value of the product of x by y\"\n\nIf at least one integer is null, LCM is equal to 0.\n\nYour function must be prototyped as follows:\n\n  unsigned int    lcm(unsigned int a, unsigned int b);\n\nExample\nlcm(12, 18) → 36.",
+    "malloc": false
+  },
+  {
+    "id": "paramsum",
+    "level": 3,
+    "name": "paramsum",
+    "expected": "paramsum.c",
+    "allowed": "write",
+    "files": [
+      "paramsum.c"
+    ],
+    "description": "Write a program that displays the number of arguments passed to it, followed by\na newline.\n\nIf there are no arguments, just display a 0 followed by a newline.\n\nExample:\n\n$>./paramsum 1 2 3 5 7 24\n6\n$>./paramsum 6 12 24 | cat -e\n3$\n$>./paramsum | cat -e\n0$\n$>",
+    "malloc": false
+  },
+  {
+    "id": "pgcd",
+    "level": 3,
+    "name": "pgcd",
+    "expected": "pgcd.c",
+    "allowed": "printf, atoi, malloc, free",
+    "files": [
+      "pgcd.c"
+    ],
+    "description": "Write a program that takes two strings representing two strictly positive\nintegers that fit in an int.\n\nDisplay their highest common denominator followed by a newline (It's always a\nstrictly positive integer).\n\nIf the number of parameters is not 2, display a newline.\n\nExamples:\n\n$> ./pgcd 42 10 | cat -e\n2$\n$> ./pgcd 42 12 | cat -e\n6$\n$> ./pgcd 14 77 | cat -e\n7$\n$> ./pgcd 17 3 | cat -e\n1$\n$> ./pgcd | cat -e\n$",
+    "malloc": true
+  },
+  {
+    "id": "print_hex",
+    "level": 3,
+    "name": "print_hex",
+    "expected": "print_hex.c",
+    "allowed": "write",
+    "files": [
+      "print_hex.c"
+    ],
+    "description": "Write a program that takes a positive (or zero) number expressed in base 10,\nand displays it in base 16 (lowercase letters) followed by a newline.\n\nIf the number of parameters is not 1, the program displays a newline.\n\nExamples:\n\n$> ./print_hex \"10\" | cat -e\na$\n$> ./print_hex \"255\" | cat -e\nff$\n$> ./print_hex \"5156454\" | cat -e\n4eae66$\n$> ./print_hex | cat -e\n$",
+    "malloc": false
+  },
+  {
+    "id": "rstr_capitalizer",
+    "level": 3,
+    "name": "rstr_capitalizer",
+    "expected": "rstr_capitalizer.c",
+    "allowed": "write",
+    "files": [
+      "rstr_capitalizer.c"
+    ],
+    "description": "Write a program that takes one or more strings and, for each argument, puts\nthe last character that is a letter of each word in uppercase and the rest\nin lowercase, then displays the result followed by a \\n.\n\nA word is a section of string delimited by spaces/tabs or the start/end of the\nstring. If a word has a single letter, it must be capitalized.\n\nA letter is a character in the set [a-zA-Z]\n\nIf there are no parameters, display \\n.\n\nExamples:\n\n$> ./rstr_capitalizer | cat -e\n$\n$> ./rstr_capitalizer \"a FiRSt LiTTlE TESt\" | cat -e\nA firsT littlE tesT$\n$> ./rstr_capitalizer \"SecONd teST A LITtle BiT   Moar comPLEX\" \"   But... This iS not THAT COMPLEX\" \"     Okay, this is the last 1239809147801 but not    the least    t\" | cat -e\nseconD tesT A littlE biT   moaR compleX$\n   but... thiS iS noT thaT compleX$\n     okay, thiS iS thE lasT 1239809147801 buT noT    thE leasT    T$\n$>",
+    "malloc": false
+  },
+  {
+    "id": "str_capitalizer",
+    "level": 3,
+    "name": "str_capitalizer",
+    "expected": "str_capitalizer.c",
+    "allowed": "write",
+    "files": [
+      "str_capitalizer.c"
+    ],
+    "description": "Write a program that takes one or several strings and, for each argument,\ncapitalizes the first character of each word (If it's a letter, obviously),\nputs the rest in lowercase, and displays the result on the standard output,\nfollowed by a \\n.\n\nA \"word\" is defined as a part of a string delimited either by spaces/tabs, or\nby the start/end of the string. If a word only has one letter, it must be\ncapitalized.\n\nIf there are no arguments, the progam must display \\n.\n\nExample:\n\n$> ./str_capitalizer | cat -e\n$\n$> ./str_capitalizer \"a FiRSt LiTTlE TESt\" | cat -e\nA First Little Test$\n$> ./str_capitalizer \"__SecONd teST A LITtle BiT   Moar comPLEX\" \"   But... This iS not THAT COMPLEX\" \"     Okay, this is the last 1239809147801 but not    the least    t\" | cat -e\n__second Test A Little Bit   Moar Complex$\n   But... This Is Not That Complex$\n     Okay, This Is The Last 1239809147801 But Not    The Least    T$\n$>",
+    "malloc": false
+  },
+  {
+    "id": "tab_mult",
+    "level": 3,
+    "name": "tab_mult",
+    "expected": "tab_mult.c",
+    "allowed": "write",
+    "files": [
+      "tab_mult.c"
+    ],
+    "description": "Write a program that displays a number's multiplication table.\n\nThe parameter will always be a strictly positive number that fits in an int,\nand said number times 9 will also fit in an int.\n\nIf there are no parameters, the program displays \\n.\n\nExamples:\n\n$>./tab_mult 9\n1 x 9 = 9\n2 x 9 = 18\n3 x 9 = 27\n4 x 9 = 36\n5 x 9 = 45\n6 x 9 = 54\n7 x 9 = 63\n8 x 9 = 72\n9 x 9 = 81\n$>./tab_mult 19\n1 x 19 = 19\n2 x 19 = 38\n3 x 19 = 57\n4 x 19 = 76\n5 x 19 = 95\n6 x 19 = 114\n7 x 19 = 133\n8 x 19 = 152\n9 x 19 = 171\n$>\n$>./tab_mult | cat -e\n$\n$>",
+    "malloc": false
+  },
+  {
+    "id": "flood_fill",
+    "level": 4,
+    "name": "flood_fill",
+    "expected": "*.c, *.h",
+    "allowed": "None",
+    "files": [
+      "flood_fill.c",
+      "flood_fill.h"
+    ],
+    "description": "Write a function that takes a char ** as a 2-dimensional array of char, a\nt_point as the dimensions of this array and a t_point as the starting point.\n\nStarting from the given 'begin' t_point, this function fills an entire zone\nby replacing characters inside with the character 'F'. A zone is an group of\nthe same character delimitated horizontally and vertically by other characters\nor the array boundry.\n\nThe flood_fill function won't fill diagonally.\n\nThe flood_fill function will be prototyped like this:\n  void  flood_fill(char **tab, t_point size, t_point begin);\n\nThe t_point structure is prototyped like this:\n\n  typedef struct  s_point\n  {\n    int           x;\n    int           y;\n  }               t_point;\n\nExample:\n\n$> cat test.c\n#include <stdlib.h>\n#include <stdio.h>\n#include \"flood_fill.h\"\n\nchar** make_area(char** zone, t_point size)\n{\n\tchar** new;\n\n\tnew = malloc(sizeof(char*) * size.y);\n\tfor (int i = 0; i < size.y; ++i)\n\t{\n\t\tnew[i] = malloc(size.x + 1);\n\t\tfor (int j = 0; j < size.x; ++j)\n\t\t\tnew[i][j] = zone[i][j];\n\t\tnew[i][size.x] = '\\0';\n\t}\n\n\treturn new;\n}\n\nint main(void)\n{\n\tt_point size = {8, 5};\n\tchar *zone[] = {\n\t\t\"11111111\",\n\t\t\"10001001\",\n\t\t\"10010001\",\n\t\t\"10110001\",\n\t\t\"11100001\",\n\t};\n\n\tchar**  area = make_area(zone, size);\n\tfor (int i = 0; i < size.y; ++i)\n\t\tprintf(\"%s\\n\", area[i]);\n\tprintf(\"\\n\");\n\n\tt_point begin = {7, 4};\n\tflood_fill(area, size, begin);\n\tfor (int i = 0; i < size.y; ++i)\n\t\tprintf(\"%s\\n\", area[i]);\n\treturn (0);\n}\n\n$> gcc flood_fill.c test.c -o test; ./test\n11111111\n10001001\n10010001\n10110001\n11100001\n\nFFFFFFFF\nF000F00F\nF00F000F\nF0FF000F\nFFF0000F\n$>",
+    "malloc": false,
+    "optional": [
+      "flood_fill.h"
+    ]
+  },
+  {
+    "id": "fprime",
+    "level": 4,
+    "name": "fprime",
+    "expected": "fprime.c",
+    "allowed": "printf, atoi",
+    "files": [
+      "fprime.c"
+    ],
+    "description": "Write a program that takes a positive int and displays its prime factors on the\nstandard output, followed by a newline.\n\nFactors must be displayed in ascending order and separated by '*', so that\nthe expression in the output gives the right result.\n\nIf the number of parameters is not 1, simply display a newline.\n\nThe input, when there is one, will be valid.\n\nExamples:\n\n$> ./fprime 225225 | cat -e\n3*3*5*5*7*11*13$\n$> ./fprime 8333325 | cat -e\n3*3*5*5*7*11*13*37$\n$> ./fprime 9539 | cat -e\n9539$\n$> ./fprime 804577 | cat -e\n804577$\n$> ./fprime 42 | cat -e\n2*3*7$\n$> ./fprime 1 | cat -e\n1$\n$> ./fprime | cat -e\n$\n$> ./fprime 42 21 | cat -e\n$",
+    "malloc": false
+  },
+  {
+    "id": "ft_itoa",
+    "level": 4,
+    "name": "ft_itoa",
+    "expected": "ft_itoa.c",
+    "allowed": "malloc",
+    "files": [
+      "ft_itoa.c"
+    ],
+    "description": "Write a function that takes an int and converts it to a null-terminated string.\nThe function returns the result in a char array that you must allocate.\n\nYour function must be declared as follows:\n\nchar\t*ft_itoa(int nbr);\n\nExample\nft_itoa(-42) returns an allocated string containing \"-42\".",
+    "malloc": true
+  },
+  {
+    "id": "ft_list_foreach",
+    "level": 4,
+    "name": "ft_list_foreach",
+    "expected": "ft_list_foreach.c, ft_list.h",
+    "allowed": "None",
+    "files": [
+      "ft_list_foreach.c",
+      "ft_list.h"
+    ],
+    "description": "Write a function that takes a list and a function pointer, and applies this\nfunction to each element of the list.\n\nIt must be declared as follows:\n\nvoid    ft_list_foreach(t_list *begin_list, void (*f)(void *));\n\nThe function pointed to by f will be used as follows:\n\n(*f)(list_ptr->data);\n\nYou must use the following structure, and turn it in as a file called\nft_list.h:\n\ntypedef struct    s_list\n{\n    struct s_list *next;\n    void          *data;\n}                 t_list;\n\nExample\nGiven nodes holding 1, 2, 3, an increment callback leaves them holding 2, 3, 4.",
+    "malloc": false
+  },
+  {
+    "id": "ft_list_remove_if",
+    "level": 4,
+    "name": "ft_list_remove_if",
+    "expected": "ft_list_remove_if.c",
+    "allowed": "free",
+    "files": [
+      "ft_list_remove_if.c"
+    ],
+    "description": "Write a function called ft_list_remove_if that removes from the\npassed list any element the data of which is \"equal\" to the reference data.\n\nIt will be declared as follows :\n\nvoid ft_list_remove_if(t_list **begin_list, void *data_ref, int (*cmp)());\n\ncmp takes two void* and returns 0 when both parameters are equal.\n\nYou have to use the ft_list.h file, which will contain:\n\n$>cat ft_list.h\ntypedef struct      s_list\n{\n    struct s_list   *next;\n    void            *data;\n}                   t_list;\n$>\n\nExample\nRemoving entries equal to \"x\" from x → a → x → b leaves a → b.",
+    "malloc": true,
+    "support": {
+      "ft_list.h": "#ifndef FT_LIST_H\n#define FT_LIST_H\ntypedef struct s_list { struct s_list *next; void *data; } t_list;\n#endif\n"
+    }
+  },
+  {
+    "id": "ft_split",
+    "level": 4,
+    "name": "ft_split",
+    "expected": "ft_split.c",
+    "allowed": "malloc",
+    "files": [
+      "ft_split.c"
+    ],
+    "description": "Write a function that takes a string, splits it into words, and returns them as\na NULL-terminated array of strings.\n\nA \"word\" is defined as a part of a string delimited either by spaces/tabs/new\nlines, or by the start/end of the string.\n\nYour function must be declared as follows:\n\nchar    **ft_split(char *str);\n\nExample\nft_split(\" alpha\\tbeta \") → {\"alpha\", \"beta\", NULL}.",
+    "malloc": true
+  },
+  {
+    "id": "rev_wstr",
+    "level": 4,
+    "name": "rev_wstr",
+    "expected": "rev_wstr.c",
+    "allowed": "write, malloc, free",
+    "files": [
+      "rev_wstr.c"
+    ],
+    "description": "Write a program that takes a string as a parameter, and prints its words in\nreverse order.\n\nA \"word\" is a part of the string bounded by spaces and/or tabs, or the\nbegin/end of the string.\n\nIf the number of parameters is different from 1, the program will display\n'\\n'.\n\nIn the parameters that are going to be tested, there won't be any \"additional\"\nspaces (meaning that there won't be additionnal spaces at the beginning or at\nthe end of the string, and words will always be separated by exactly one space).\n\nExamples:\n\n$> ./rev_wstr \"You hate people! But I love gatherings. Isn't it ironic?\" | cat -e\nironic? it Isn't gatherings. love I But people! hate You$\n$>./rev_wstr \"abcdefghijklm\"\nabcdefghijklm\n$> ./rev_wstr \"Wingardium Leviosa\" | cat -e\nLeviosa Wingardium$\n$> ./rev_wstr | cat -e\n$\n$>",
+    "malloc": true
+  },
+  {
+    "id": "rostring",
+    "level": 4,
+    "name": "rostring",
+    "expected": "rostring.c",
+    "allowed": "write, malloc, free",
+    "files": [
+      "rostring.c"
+    ],
+    "description": "Write a program that takes a string and displays this string after rotating it\none word to the left.\n\nThus, the first word becomes the last, and others stay in the same order.\n\nA \"word\" is defined as a part of a string delimited either by spaces/tabs, or\nby the start/end of the string.\n\nWords will be separated by only one space in the output.\n\nIf there's less than one argument, the program displays \\n.\n\nExample:\n\n$>./rostring \"abc   \" | cat -e\nabc$\n$>\n$>./rostring \"Que la      lumiere soit et la lumiere fut\"\nla lumiere soit et la lumiere fut Que\n$>\n$>./rostring \"     AkjhZ zLKIJz , 23y\"\nzLKIJz , 23y AkjhZ\n$>\n$>./rostring \"first\" \"2\" \"11000000\"\nfirst\n$>\n$>./rostring | cat -e\n$\n$>",
+    "malloc": true
+  },
+  {
+    "id": "sort_int_tab",
+    "level": 4,
+    "name": "sort_int_tab",
+    "expected": "sort_int_tab.c",
+    "allowed": "None",
+    "files": [
+      "sort_int_tab.c"
+    ],
+    "description": "Write the following function:\n\nvoid sort_int_tab(int *tab, unsigned int size);\n\nIt must sort (in-place) the 'tab' int array, that contains exactly 'size'\nmembers, in ascending order.\n\nDoubles must be preserved.\n\nInput is always coherent.\n\nExample\nSorting {4, -1, 4, 2} gives {-1, 2, 4, 4}.",
+    "malloc": false
+  },
+  {
+    "id": "sort_list",
+    "level": 4,
+    "name": "sort_list",
+    "expected": "sort_list.c",
+    "allowed": "None",
+    "files": [
+      "sort_list.c"
+    ],
+    "description": "Write the following functions:\n\nt_list\t*sort_list(t_list* lst, int (*cmp)(int, int));\n\nThis function must sort the list given as a parameter, using the function\npointer cmp to select the order to apply, and returns a pointer to the\nfirst element of the sorted list.\n\nDuplications must remain.\n\nInputs will always be consistent.\n\nYou must use the type t_list described in the file list.h\nthat is provided to you. You must include that file\n(#include \"list.h\"), but you must not turn it in. We will use our own\nto compile your assignment.\n\nFunctions passed as cmp will always return a value different from\n0 if a and b are in the right order, 0 otherwise.\n\nFor example, the following function used as cmp will sort the list\nin ascending order:\n\nint ascending(int a, int b)\n{\n\treturn (a <= b);\n}\n\nExample\nSorting 3 → 1 → 3 with ascending yields 1 → 3 → 3.",
+    "malloc": false,
+    "support": {
+      "list.h": "#ifndef LIST_H\n#define LIST_H\ntypedef struct s_list { struct s_list *next; int data; } t_list;\n#endif\n"
+    }
+  }
+]
