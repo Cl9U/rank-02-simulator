@@ -60,9 +60,3 @@ Exam/
 1. Add an object to `exercises.json` with a unique `id`, an integer `level`, a `name`, the displayed `expected` and `allowed` fields, editable `files`, and a `description` with an example. Set `malloc: true` to run Valgrind when available. Add provided headers with the optional `support` object mapping filenames to contents.
 2. Register tests in `grading/cases.py` under the same ID. For a program, use `program("my_exercise", [((...), "expected stdout\\n"), ...])`, giving each invocation's argument tuple and exact stdout. For a function, use `function("my_exercise", "int my_exercise(int);", [("input label", "printf(\"%d\", my_exercise(2));", "4"), ...])`. Each function snippet runs in its own process and writes the observed value to stdout. Put any required declarations and includes alongside the prototype.
 3. Restart Flask, select the exercise in Practice, and try both a passing and a failing submission. Finish any active exam before removing or renaming its exercises.
-
-## Share a clean copy
-
-Share the project files and skip `.venv/`, `__pycache__/`, and `data/`. The `data/` folder contains your drafts, exam progress, and submission history. Your friends can follow the setup steps to create their own local copies.
-
-Subjects are adapted from Alex Higuera's MIT-licensed repository. The linked pool is supplemented with `inter`. [Exam_Rank_02_42_School](https://github.com/alexhiguera/Exam_Rank_02_42_School)
