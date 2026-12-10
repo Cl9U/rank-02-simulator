@@ -11,10 +11,18 @@ from tempfile import TemporaryDirectory
 from .cases import PROGRAMS, FUNCTIONS
 
 
-def run(command, directory, timeout):
+# Address-space cap for the submission itself. gcc and Valgrind run without it:
+# Valgrind reserves far more virtual memory than the program under test uses.
+SUBMISSION_MEMORY = 512 * 2**20
+
+
+def run(command, directory, timeout, memory=None):
+    limits = [sys.executable, "-I", str(Path(__file__).with_name("limits.py"))]
+    if memory:
+        limits += ["--memory", str(memory)]
     with open(directory / "stdout", "w+b") as out, open(directory / "stderr", "w+b") as err:
         with subprocess.Popen(
-            [sys.executable, "-I", str(Path(__file__).with_name("limits.py")), *command],
+            [*limits, *command],
             cwd=directory, stdin=subprocess.DEVNULL, stdout=out, stderr=err,
             start_new_session=True, env={"PATH": os.defpath, "LC_ALL": "C"},
         ) as process:
@@ -125,7 +133,7 @@ def grade(exercise, source):
             if len(label) > 1000:
                 label = label[:800] + "…" + label[-199:]
             expected_bytes = expected.encode()
-            status, output, _ = run(["./submission", *args], directory, 2)
+            status, output, _ = run(["./submission", *args], directory, 2, SUBMISSION_MEMORY)
             if status is None:
                 got = "Timed out (2 seconds)"
             elif status < 0:
