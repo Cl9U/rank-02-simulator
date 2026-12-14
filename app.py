@@ -18,6 +18,26 @@ from grading.runner import grade
 
 ROOT = Path(__file__).resolve().parent
 FILE_NAME = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_]*\.[ch]")
+DEFAULT_MINUTES = 180
+
+
+def load_state(path):
+    """Read saved progress, setting a corrupt file aside instead of failing to start."""
+    empty = {"exam": None, "history": [], "drafts": {}}
+    if not path.exists():
+        return empty
+    try:
+        state = json.loads(path.read_text())
+        if not isinstance(state, dict):
+            raise ValueError("progress file must contain a JSON object")
+    except (OSError, ValueError) as exc:
+        backup = path.with_name(f"{path.name}.corrupt-{int(time.time())}")
+        path.replace(backup)
+        print(f"Warning: could not read {path} ({exc}). Moved it to {backup} and started fresh.")
+        return empty
+    for key, value in empty.items():
+        state.setdefault(key, value)
+    return state
 
 
 def create_app(data_path=None):
@@ -37,7 +57,7 @@ def create_app(data_path=None):
                 or any(not FILE_NAME.fullmatch(f) for f in filenames)
                 or item.get("fixture", item["id"]) not in FUNCTIONS.keys() | PROGRAMS.keys()):
             raise ValueError(f"Invalid files or missing fixture for {item['id']}")
-    state = json.loads(path.read_text()) if path.exists() else {"exam": None, "history": [], "drafts": {}}
+    state = load_state(path)
     lock = threading.Lock()
     grading = threading.Lock()
 
@@ -70,9 +90,10 @@ def create_app(data_path=None):
         now = time.time()
         stage = status(exam, now)
         active_id = exam["picks"][exam["index"]] if stage == "active" else None
-        remaining = 10800 if exam is None else max(0, exam["deadline"] - exam.get("finished", now))
+        duration = exam["duration"] if exam else DEFAULT_MINUTES
+        remaining = duration * 60 if exam is None else max(0, exam["deadline"] - exam.get("finished", now))
         return {
-            "status": stage, "duration": exam["duration"] if exam else 180,
+            "status": stage, "duration": duration,
             "remaining": remaining,
             "exercise": public(exercises[active_id]) if active_id in exercises else None,
             "progress": exam["index"] if exam else 0, "total": len(exam["picks"]) if exam else len(levels),
