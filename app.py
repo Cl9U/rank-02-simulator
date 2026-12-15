@@ -14,7 +14,7 @@ import uuid
 from flask import Flask, abort, jsonify, request
 
 from grading.cases import FUNCTIONS, PROGRAMS
-from grading.runner import SCRATCH, check, execute, grade
+from grading.runner import SCRATCH, execute, grade
 
 ROOT = Path(__file__).resolve().parent
 FILE_NAME = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_]*\.[ch]")
@@ -60,7 +60,7 @@ def create_app(data_path=None):
     state = load_state(path)
     lock = threading.Lock()
     grading = threading.Lock()
-    # Live checks and test runs share a small pool so a burst of edits cannot pile up compilers.
+    # Test runs share a small pool so repeated clicks cannot pile up compilers.
     tools = threading.BoundedSemaphore(2)
 
     def save():
@@ -145,7 +145,7 @@ def create_app(data_path=None):
 
     def with_tools(task):
         if not tools.acquire(blocking=False):
-            abort(409, "Another check or run is still in progress.")
+            abort(409, "Another run is still in progress.")
         try:
             return task()
         except (OSError, RuntimeError) as exc:
@@ -241,14 +241,6 @@ def create_app(data_path=None):
             entry["source"] = source_files(payload, item)
             save()
         return jsonify(ok=True)
-
-    @app.post("/api/check")
-    def check_source():
-        payload = body()
-        with lock:
-            item, _ = editor_context(payload)
-        source, scratch = source_files(payload, item), scratch_file(payload, item)
-        return jsonify(with_tools(lambda: check(item, source, scratch)))
 
     @app.post("/api/run")
     def run_source():

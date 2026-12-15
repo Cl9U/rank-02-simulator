@@ -71,12 +71,11 @@ class AppTest(unittest.TestCase):
         self.assertEqual([entry["status"] for entry in history], ["PASS"])
 
     @unittest.skipUnless(HAVE_TOOLS, "gcc and nm are required")
-    def test_run_and_check_endpoints(self):
+    def test_run_endpoint(self):
         context = {"mode": "practice", "exercise": "ft_strlen", "source": STRLEN}
         scratch = '#include <stdio.h>\nint ft_strlen(char *s);\nint main(int c, char **v) { (void)c; printf("%d", ft_strlen(v[1])); return 0; }\n'
         run = self.client.post("/api/run", json={**context, "scratch": scratch, "args": ["hello"]}).json
         self.assertEqual(run["stdout"], "5")
-        self.assertEqual(self.client.post("/api/check", json=context).json, {"diagnostics": ""})
         self.assertEqual(self.client.get("/api/history").json, [])
 
     def test_run_rejects_bad_input(self):

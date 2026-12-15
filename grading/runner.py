@@ -81,18 +81,6 @@ def require_compiler():
     return compiler
 
 
-def check(exercise, source, scratch=None):
-    """Compile without linking or running anything, for live diagnostics in the editor."""
-    compiler = require_compiler()
-    with TemporaryDirectory(prefix="rank02-check-") as folder:
-        directory = Path(folder)
-        output = []
-        for filename in write_files(directory, exercise, source, scratch):
-            status, _, stderr = run([compiler, *FLAGS, "-fsyntax-only", filename], directory, 10)
-            output.append(f"{filename}: check timed out\n" if status is None else stderr.decode(errors="replace"))
-        return {"diagnostics": "".join(output)}
-
-
 def execute(exercise, source, args, scratch=None):
     """Build the student's files (plus the scratch file) and run them with their own arguments."""
     compiler = require_compiler()

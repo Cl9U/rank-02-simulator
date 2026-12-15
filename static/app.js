@@ -30,8 +30,6 @@ let submitting = false;
 let restarting = false;
 const SCRATCH = "test.c";
 let problems = [];
-let checkTimer;
-let checkVersion = 0;
 let catE = store.get("catE", true);
 let running = false;
 let terminalEntries = [];
@@ -350,30 +348,11 @@ function showResult() {
   renderOutput();
 }
 
-/* ---------- Live compile check ---------- */
-
 function editorPayload() {
   const scratch = models.get(SCRATCH);
   return {...context, source: currentSource(), ...(scratch ? {scratch: scratch.getValue()} : {})};
 }
 
-function scheduleCheck(delay = 700) {
-  clearTimeout(checkTimer);
-  checkVersion++;
-  checkTimer = setTimeout(runCheck, delay);
-}
-
-async function runCheck() {
-  if (!exercise || !context || submitting || restarting) return;
-  const version = checkVersion;
-  try {
-    const data = await api("check", editorPayload());
-    if (version === checkVersion) setProblems(parseProblems(data.diagnostics));
-  } catch (error) {
-    // Checks are best effort: retry later if the server was busy, stay quiet otherwise.
-    if (version === checkVersion && error.message.includes("in progress")) scheduleCheck(1000);
-  }
-}
 
 /* ---------- Terminal: run the student's own code ---------- */
 
@@ -504,6 +483,61 @@ function scratchTemplate(item) {
 
 /* ---------- Monaco editor ---------- */
 
+const C_KEYWORDS = ("auto break case char const continue default do double else enum extern float for "
+  + "goto if inline int long register restrict return short signed sizeof static struct switch "
+  + "typedef union unsigned void volatile while _Bool _Static_assert").split(" ");
+const KEYWORD_SET = new Set(C_KEYWORDS);
+const SYMBOL_RANK = {variable: 1, field: 2, type: 3, macro: 4, function: 5};
+const IDENT = "[A-Za-z_]\\w*";
+
+/** Blank out comments, string and character literals, keeping offsets so positions still line up. */
+function stripCode(code) {
+  return code.replace(/\/\*[\s\S]*?(?:\*\/|$)|\/\/[^\n]*|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?/g,
+    match => match.replace(/[^\n]/g, " "));
+}
+
+/**
+ * Find the names declared or used in every open file (sources, headers, and test.c) and guess what each is:
+ * a function, #define, type, struct field, or variable. The word being typed is left out.
+ */
+function collectSymbols(current, skipStart, skipEnd) {
+  const symbols = new Map();
+  const add = (name, kind, file) => {
+    if (KEYWORD_SET.has(name)) return;
+    const previous = symbols.get(name);
+    if (!previous || SYMBOL_RANK[kind] > SYMBOL_RANK[previous.kind]) symbols.set(name, {kind, file});
+  };
+  const allowed = (exercise?.allowed || "").split(",").map(name => name.trim())
+    .filter(name => /^[a-z_]\w*$/.test(name) && name !== "none");
+  for (const name of allowed) add(name, "function", "allowed");
+  add("NULL", "macro", "");
+  add("size_t", "type", "");
+  for (const [file, model] of models) {
+    let code = model.getValue();
+    if (model === current) code = code.slice(0, skipStart) + " ".repeat(skipEnd - skipStart) + code.slice(skipEnd);
+    code = stripCode(code);
+    for (const [, name] of code.matchAll(new RegExp(`#\\s*define\\s+(${IDENT})`, "g"))) add(name, "macro", file);
+    // Drop preprocessor lines so #include <stdio.h> does not suggest "stdio" or "h".
+    code = code.replace(/^[ \t]*#[^\n]*/gm, line => line.replace(/[^\n]/g, " "));
+    for (const [, body] of code.matchAll(/\b(?:struct|union)\s*\w*\s*\{([^{}]*)\}/g)) {
+      for (const declaration of body.split(";")) {
+        const match = declaration.match(new RegExp(`\\(\\s*\\*\\s*(${IDENT})\\s*\\)|(${IDENT})\\s*(?:\\[[^\\]]*\\]\\s*)*$`));
+        const name = match?.[1] ?? match?.[2];
+        if (name) add(name, "field", file);
+      }
+    }
+    for (const [, name] of code.matchAll(new RegExp(`\\b(?:struct|union|enum)\\s+(${IDENT})`, "g"))) add(name, "type", file);
+    for (const [, name] of code.matchAll(new RegExp(`\\btypedef\\s+(?:struct|union|enum)\\s*\\w*\\s*\\{[^{}]*\\}\\s*(${IDENT})\\s*;`, "g"))) {
+      add(name, "type", file);
+    }
+    for (const [, name] of code.matchAll(new RegExp(`\\btypedef\\s+[^;{}]*?\\b(${IDENT})\\s*;`, "g"))) add(name, "type", file);
+    for (const [, name] of code.matchAll(new RegExp(`(?:->|\\.)\\s*(${IDENT})`, "g"))) add(name, "field", file);
+    for (const [, name] of code.matchAll(new RegExp(`\\b(${IDENT})\\s*\\(`, "g"))) add(name, "function", file);
+    for (const [, name] of code.matchAll(new RegExp(`\\b(${IDENT})\\b`, "g"))) add(name, "variable", file);
+  }
+  return symbols;
+}
+
 function loadEditor() {
   if (editorReady) return editorReady;
   editorReady = new Promise((resolve, reject) => {
@@ -517,33 +551,41 @@ function loadEditor() {
         const language = "rank02-c";
         monaco.languages.register({id: language});
         monaco.languages.setMonarchTokensProvider(language, cpp.language);
-        const keywords = ("auto break case char const continue default do double else enum extern float for "
-          + "goto if inline int long register restrict return short signed sizeof static struct switch "
-          + "typedef union unsigned void volatile while _Bool _Static_assert").split(" ");
         monaco.languages.registerCompletionItemProvider(language, {
-          provideCompletionItems(model, position) {
+          triggerCharacters: [".", ">"],
+          provideCompletionItems(model, position, context) {
+            const line = model.getLineContent(position.lineNumber);
             const word = model.getWordUntilPosition(position);
-            const range = new monaco.Range(position.lineNumber, word.startColumn, position.lineNumber, word.endColumn);
-            const allowedFunctions = (exercise?.allowed || "").split(",").map(name => name.trim())
-              .filter(name => /^[a-z_]\w*$/.test(name) && name !== "none");
-            const functions = new Set(allowedFunctions);
-            for (const fileModel of models.values()) {
-              const code = fileModel.getValue().replace(
-                /\/\*[\s\S]*?(?:\*\/|$)|\/\/[^\n]*|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'/g, " ",
-              );
-              for (const [, name] of code.matchAll(/\b([A-Za-z_]\w*)\s*\(/g)) {
-                if (!keywords.includes(name) && name !== "sizeof") functions.add(name);
-              }
+            const before = line.slice(0, word.startColumn - 1);
+            const member = /(->|\.)\s*$/.test(before) && !/\b\d+\.\s*$/.test(before);
+            // ">" and "." only open the list for member access, not for comparisons or numbers.
+            if (context.triggerKind === monaco.languages.CompletionTriggerKind.TriggerCharacter && !member) {
+              return {suggestions: []};
             }
-            const hasOpeningParen = /^\s*\(/.test(model.getLineContent(position.lineNumber).slice(word.endColumn - 1));
+            const range = new monaco.Range(position.lineNumber, word.startColumn, position.lineNumber, word.endColumn);
+            const full = model.getWordAtPosition(position);
+            const skip = full ? [model.getOffsetAt({lineNumber: position.lineNumber, column: full.startColumn}),
+              model.getOffsetAt({lineNumber: position.lineNumber, column: full.endColumn})] : [0, 0];
+            const symbols = collectSymbols(model, ...skip);
             const kinds = monaco.languages.CompletionItemKind;
-            const suggestions = keywords.map(label => ({label, kind: kinds.Keyword, insertText: label, range}));
-            for (const label of functions) {
+            const kindOf = {function: kinds.Function, macro: kinds.Constant, type: kinds.Struct,
+              field: kinds.Field, variable: kinds.Variable};
+            const hasOpeningParen = /^\s*\(/.test(line.slice(word.endColumn - 1));
+            const suggestions = [];
+            for (const [label, symbol] of symbols) {
+              if (member !== (symbol.kind === "field")) continue;
+              const call = symbol.kind === "function" && !hasOpeningParen;
               suggestions.push({
-                label, kind: kinds.Function, detail: "C function", range,
-                insertText: hasOpeningParen ? label : label + "($0)",
-                insertTextRules: hasOpeningParen ? undefined : monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
+                label, kind: kindOf[symbol.kind], range, sortText: "0" + label,
+                detail: symbol.file ? `${symbol.kind} · ${symbol.file}` : symbol.kind,
+                insertText: call ? label + "($0)" : label,
+                insertTextRules: call ? monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet : undefined,
               });
+            }
+            if (!member) {
+              for (const label of C_KEYWORDS) {
+                suggestions.push({label, kind: kinds.Keyword, insertText: label, range, sortText: "1" + label});
+              }
             }
             return {suggestions};
           },
@@ -607,7 +649,7 @@ function loadEditor() {
           scrollbar: {vertical: "visible", horizontal: "auto", handleMouseWheel: true, alwaysConsumeMouseWheel: false},
           quickSuggestions: {other: "on", comments: "off", strings: "off"},
           suggestOnTriggerCharacters: true,
-          inlineSuggest: {enabled: false}, wordBasedSuggestions: "currentDocument", tabCompletion: "on",
+          inlineSuggest: {enabled: false}, wordBasedSuggestions: "off", tabCompletion: "on",
           parameterHints: {enabled: false}, hover: {enabled: true, delay: 300},
           fixedOverflowWidgets: true, accessibilitySupport: "auto",
         });
@@ -733,7 +775,6 @@ async function openEditor(item, version) {
     if (scratch) {
       model.onDidChangeContent(() => {
         store.set(`scratch.${item.id}`, model.getValue());
-        scheduleCheck();
       });
     } else if (editable) {
       model.onDidChangeContent(() => {
@@ -742,7 +783,6 @@ async function openEditor(item, version) {
         updateDirty();
         clearTimeout(draftTimer);
         draftTimer = setTimeout(saveDraft, 250);
-        scheduleCheck();
       });
     }
     models.set(name, model);
@@ -769,7 +809,6 @@ async function openEditor(item, version) {
   renderTerminal();
   setProblems([]);
   showResult();
-  scheduleCheck(0);
   $("workspace").hidden = false;
   editor.layout();
   if (document.body.classList.contains("editor-focused")) editor.focus();
@@ -959,8 +998,6 @@ async function route(keepResult = false, practicePass = "") {
     $("command-title").textContent = [editing && exercise.name, modeName, "Exam Rank 02"].filter(Boolean).join(" — ");
     $("statusbar").classList.toggle("idle", !editing);
     if (!editing) {
-      clearTimeout(checkTimer);
-      checkVersion++;
       setProblems([]);
       renderOutput();
     }
@@ -1093,6 +1130,10 @@ window.addEventListener("hashchange", () => {
   setEditorFocusMode(false);
   document.body.classList.remove("show-sidebar-mobile");
   route();
+});
+// Monaco rejects in-flight suggestion requests with "Canceled" when typing moves on; that is expected.
+window.addEventListener("unhandledrejection", event => {
+  if (event.reason?.name === "Canceled" || event.reason?.message === "Canceled") event.preventDefault();
 });
 setInterval(tick, 250);
 route();
