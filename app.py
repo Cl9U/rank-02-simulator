@@ -14,7 +14,7 @@ import uuid
 from flask import Flask, abort, jsonify, request
 
 from grading.cases import FUNCTIONS, PROGRAMS
-from grading.runner import grade
+from grading.runner import SCRATCH, check, execute, grade
 
 ROOT = Path(__file__).resolve().parent
 FILE_NAME = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_]*\.[ch]")
@@ -60,6 +60,8 @@ def create_app(data_path=None):
     state = load_state(path)
     lock = threading.Lock()
     grading = threading.Lock()
+    # Live checks and test runs share a small pool so a burst of edits cannot pile up compilers.
+    tools = threading.BoundedSemaphore(2)
 
     def save():
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -73,8 +75,11 @@ def create_app(data_path=None):
             finally:
                 temp_path.unlink(missing_ok=True)
 
+    def kind(item):
+        return "function" if item.get("fixture", item["id"]) in FUNCTIONS else "program"
+
     def public(item):
-        return {key: item[key] for key in public_fields if key in item}
+        return {**{key: item[key] for key in public_fields if key in item}, "kind": kind(item)}
 
     def status(exam, now):
         if exam is None:
@@ -128,6 +133,25 @@ def create_app(data_path=None):
                 or any(not isinstance(value, str) or "\x00" in value for value in source.values())):
             abort(400, "Invalid source files.")
         return {filename: source.get(filename, "") for filename in item["files"]}
+
+    def scratch_file(payload, item):
+        scratch = payload.get("scratch")
+        if scratch is None:
+            return None
+        if (kind(item) != "function" or SCRATCH in item["files"] + list(item.get("support", {}))
+                or not isinstance(scratch, str) or "\x00" in scratch):
+            abort(400, "Invalid test file.")
+        return scratch
+
+    def with_tools(task):
+        if not tools.acquire(blocking=False):
+            abort(409, "Another check or run is still in progress.")
+        try:
+            return task()
+        except (OSError, RuntimeError) as exc:
+            abort(503, str(exc))
+        finally:
+            tools.release()
 
     @app.errorhandler(400)
     @app.errorhandler(404)
@@ -217,6 +241,26 @@ def create_app(data_path=None):
             entry["source"] = source_files(payload, item)
             save()
         return jsonify(ok=True)
+
+    @app.post("/api/check")
+    def check_source():
+        payload = body()
+        with lock:
+            item, _ = editor_context(payload)
+        source, scratch = source_files(payload, item), scratch_file(payload, item)
+        return jsonify(with_tools(lambda: check(item, source, scratch)))
+
+    @app.post("/api/run")
+    def run_source():
+        payload = body()
+        with lock:
+            item, _ = editor_context(payload)
+        source, scratch = source_files(payload, item), scratch_file(payload, item)
+        args = payload.get("args", [])
+        if (not isinstance(args, list) or len(args) > 64
+                or any(not isinstance(arg, str) or "\x00" in arg for arg in args)):
+            abort(400, "Invalid arguments.")
+        return jsonify(with_tools(lambda: execute(item, source, args, scratch)))
 
     @app.post("/api/submit")
     def submit():

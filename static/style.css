@@ -80,6 +80,8 @@ h1, h2, h3, p { margin-top: 0; }
 .ci-info::before { content: "\ea74"; }
 .ci-dot::before { content: "\ea71"; }
 .ci-lock::before { content: "\ea75"; }
+.ci-terminal::before { content: "\ea85"; }
+.ci-clear-all::before { content: "\eabf"; }
 
 /* Buttons and inputs */
 button, input, select { font: inherit; color: inherit; }
@@ -249,7 +251,46 @@ body.editor-focused #sidebar, body.editor-focused #shell > .sash { display: none
 #panel { display: flex; flex-direction: column; min-height: 0; background: var(--panel); }
 .panel-tabs { display: flex; align-items: center; gap: 4px; height: 35px; padding: 0 8px 0 10px; flex-shrink: 0; }
 .panel-tab { padding: 4px 8px; font-size: 11px; text-transform: uppercase; color: var(--muted); }
-.panel-tab.active { color: var(--text-strong); box-shadow: inset 0 -1px 0 var(--accent); }
+.panel-tab:hover { color: var(--text); }
+.panel-tab[aria-selected="true"] { color: var(--text-strong); box-shadow: inset 0 -1px 0 var(--accent); }
+.cat-e { display: inline-flex; align-items: center; gap: 4px; margin-right: 6px; color: var(--muted); font: 12px var(--mono); }
+.pane { flex: 1; min-height: 0; overflow: auto; }
+#problems { padding: 4px 12px; font: 12px/1.5 var(--mono); }
+#problems .placeholder { color: var(--muted); padding: 4px 8px; margin: 0; }
+
+/* Terminal */
+#terminal { display: flex; flex-direction: column; overflow: hidden; }
+#terminal[hidden] { display: none; }
+#terminal-output { flex: 1; overflow: auto; padding: 4px 20px; font: 12px/1.5 var(--mono); }
+#terminal-output .placeholder { color: var(--muted); }
+.term-entry { margin-bottom: 10px; }
+.term-command { color: var(--pass); }
+.term-command .args { color: var(--yellow); }
+.term-out { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; color: var(--text); }
+.term-err { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; color: var(--error); }
+.term-status { color: var(--comment); }
+.term-status.bad { color: var(--warning); }
+.run-line { display: flex; align-items: center; gap: 8px; padding: 6px 12px 8px 20px; border-top: 1px solid var(--line); flex-shrink: 0; flex-wrap: nowrap; }
+.run-line .prompt { font: 13px var(--mono); color: var(--pass); white-space: nowrap; }
+.run-line input { flex: 1; min-width: 0; font: 13px var(--mono); background: var(--surface); border: 1px solid var(--line); border-radius: 2px; padding: 4px 8px; }
+.run-line input:focus { outline: 1px solid var(--accent); outline-offset: -1px; }
+.run-line .primary { height: 26px; padding: 0 10px; }
+.invisible { color: var(--comment); }
+
+/* Expected / got comparison */
+.diff { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); margin: 4px 0 8px; border: 1px solid var(--line); font: 12px/1.5 var(--mono); }
+.diff > * { padding: 1px 8px; white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+.diff .head { background: var(--surface); color: var(--muted); font-size: 11px; text-transform: uppercase; border-bottom: 1px solid var(--line); }
+.diff .ln { color: var(--comment); text-align: right; user-select: none; background: var(--surface); }
+.diff .exp, .diff .got { border-left: 1px solid var(--line); }
+.diff .changed.exp { background: #50fa7b14; }
+.diff .changed.got { background: #ff555514; }
+.diff .changed.ln { color: var(--warning); }
+.diff mark { color: inherit; border-radius: 2px; }
+.diff .exp mark { background: #50fa7b40; }
+.diff .got mark { background: #ff555555; }
+.diff .missing { color: var(--comment); font-style: italic; }
+.diff-note { color: var(--muted); margin: 0 0 6px; }
 .badge { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 9px; background: var(--selected); color: var(--text); text-align: center; }
 #editor-help { position: relative; }
 #editor-help summary { list-style: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 5px; cursor: pointer; }
@@ -267,9 +308,9 @@ body.editor-focused #sidebar, body.editor-focused #shell > .sash { display: none
 #result .headline { display: flex; align-items: center; gap: 6px; margin: 4px 0 8px; font-weight: 700; font-size: 13px; }
 #result strong { display: block; margin-top: 6px; color: var(--muted); font-weight: 400; text-transform: uppercase; font-size: 11px; }
 #result pre { margin: 2px 0 6px; padding: 6px 8px; background: var(--surface); border: 1px solid var(--line); white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
-#result .problem { display: flex; gap: 6px; align-items: flex-start; width: 100%; padding: 1px 4px; text-align: left; font: inherit; }
-#result .problem:hover { background: var(--hover); }
-#result .problem .where { color: var(--muted); white-space: nowrap; }
+.problem { display: flex; gap: 6px; align-items: flex-start; width: 100%; padding: 1px 4px; text-align: left; font: inherit; }
+.problem:hover { background: var(--hover); }
+.problem .where { color: var(--muted); white-space: nowrap; }
 .pass { color: var(--pass); }
 .fail { color: var(--error); }
 .problem .ci-error { color: var(--error); }

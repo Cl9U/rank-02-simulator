@@ -28,6 +28,16 @@ let draftTimer;
 let requests = Promise.resolve();
 let submitting = false;
 let restarting = false;
+const SCRATCH = "test.c";
+let problems = [];
+let checkTimer;
+let checkVersion = 0;
+let catE = store.get("catE", true);
+let running = false;
+let terminalEntries = [];
+let terminalFor;
+const runHistory = [];
+let historyIndex = 0;
 
 function icon(name) {
   const span = document.createElement("span");
@@ -203,15 +213,106 @@ function revealProblem(problem) {
   editor.focus();
 }
 
-function showResult() {
+function problemRow(problem) {
+  const row = el("button", {type: "button", className: "problem"},
+    icon(problem.severity === "note" ? "info" : problem.severity),
+    el("span", {textContent: problem.text}),
+    el("span", {className: "where", textContent: `${problem.file} [Ln ${problem.line}, Col ${problem.column}]`}));
+  row.addEventListener("click", () => revealProblem(problem));
+  return row;
+}
+
+function setProblems(list) {
+  problems = list;
+  applyMarkers(list);
+  $("status-errors").textContent = list.filter(problem => problem.severity === "error").length;
+  $("status-warnings").textContent = list.filter(problem => problem.severity === "warning").length;
+  $("problem-count").textContent = list.length;
+  $("problem-count").hidden = !list.length;
+  $("problems").replaceChildren(...(list.length ? list.map(problemRow)
+    : [el("p", {className: "placeholder", textContent: "No problems have been detected in your files."})]));
+}
+
+function showPane(name) {
+  for (const tab of document.querySelectorAll(".panel-tab")) {
+    tab.setAttribute("aria-selected", String(tab.dataset.pane === name));
+  }
+  for (const pane of document.querySelectorAll("#panel .pane")) pane.hidden = pane.dataset.pane !== name;
+  setPanel(true);
+}
+
+/** Render text the way `cat -e` shows it: $ before each newline, ^I for tabs, ^X for other controls. */
+function visible(text) {
+  const fragment = document.createDocumentFragment();
+  if (!catE) {
+    fragment.append(text);
+    return fragment;
+  }
+  let plain = "";
+  const marker = value => {
+    if (plain) fragment.append(plain);
+    plain = "";
+    fragment.append(el("span", {className: "invisible", textContent: value}));
+  };
+  for (const char of text) {
+    const code = char.codePointAt(0);
+    if (char === "\n") {
+      marker("$");
+      plain = "\n";
+    } else if (code < 32 || code === 127) {
+      marker(code === 127 ? "^?" : "^" + String.fromCharCode(code + 64));
+    } else {
+      plain += char;
+    }
+  }
+  if (plain) fragment.append(plain);
+  return fragment;
+}
+
+function diffCell(line, other, side) {
+  const cell = el("div", {className: side});
+  if (line === undefined) {
+    cell.append(el("span", {className: "missing", textContent: side === "got" ? "(missing line)" : "(extra line)"}));
+    return cell;
+  }
+  if (other === undefined || line === other) {
+    cell.append(visible(line));
+    return cell;
+  }
+  let start = 0;
+  while (start < line.length && start < other.length && line[start] === other[start]) start++;
+  let end = 0;
+  while (end < line.length - start && end < other.length - start
+    && line[line.length - 1 - end] === other[other.length - 1 - end]) end++;
+  const middle = line.slice(start, line.length - end);
+  cell.append(visible(line.slice(0, start)));
+  if (middle) cell.append(el("mark", {}, visible(middle)));
+  cell.append(visible(line.slice(line.length - end)));
+  return cell;
+}
+
+function renderDiff(expected, got) {
+  const lines = text => text === "" ? [] : text.split(/(?<=\n)/);
+  const left = lines(expected);
+  const right = lines(got);
+  const grid = el("div", {className: "diff"},
+    el("div", {className: "head ln", textContent: "#"}),
+    el("div", {className: "head exp", textContent: "Expected"}),
+    el("div", {className: "head got", textContent: "Got"}));
+  if (!left.length && !right.length) left.push(""), right.push("");
+  for (let index = 0; index < Math.max(left.length, right.length); index++) {
+    const changed = left[index] !== right[index];
+    const cells = [el("div", {className: "ln", textContent: index + 1}),
+      diffCell(left[index], right[index], "exp"), diffCell(right[index], left[index], "got")];
+    for (const cell of cells) cell.classList.toggle("changed", changed);
+    grid.append(...cells);
+  }
+  return grid;
+}
+
+function renderOutput() {
   const box = $("result");
   box.replaceChildren();
-  const problems = parseProblems(result?.diagnostics);
-  applyMarkers(problems);
-  $("status-errors").textContent = problems.filter(problem => problem.severity === "error").length;
-  $("status-warnings").textContent = problems.filter(problem => problem.severity === "warning").length;
-  $("problem-count").textContent = problems.length;
-  $("problem-count").hidden = !problems.length;
   if (!result) {
     box.append(el("p", {className: "placeholder", textContent: submitting
       ? "Compiling and grading…" : "Submit your code to compile it and run it against the hidden tests."}));
@@ -220,21 +321,185 @@ function showResult() {
   const passed = result.status === "PASS";
   box.append(el("p", {className: `headline ${passed ? "pass" : "fail"}`},
     icon(passed ? "pass" : "error"), [result.status, result.detail].filter(Boolean).join(" · ")));
-  for (const problem of problems) {
-    const row = el("button", {type: "button", className: "problem"},
-      icon(problem.severity === "note" ? "info" : problem.severity),
-      el("span", {textContent: problem.text}),
-      el("span", {className: "where", textContent: `${problem.file} [Ln ${problem.line}, Col ${problem.column}]`}));
-    row.addEventListener("click", () => revealProblem(problem));
-    box.append(row);
+  const found = parseProblems(result.diagnostics);
+  box.append(...found.map(problemRow));
+  if ("input" in result) box.append(el("strong", {textContent: "Input"}), el("pre", {textContent: result.input}));
+  if ("expected" in result && "got" in result) {
+    const squash = text => text.replace(/\s+/g, " ").trim();
+    box.append(el("strong", {textContent: "Expected vs got"}));
+    if (result.expected !== result.got && squash(result.expected) === squash(result.got)) {
+      box.append(el("p", {className: "diff-note", textContent: catE
+        ? "Only whitespace differs: compare the $ line ends and ^I tabs."
+        : "Only whitespace differs. Turn on cat -e to see it."}));
+    }
+    box.append(renderDiff(result.expected, result.got));
+  } else if ("expected" in result) {
+    box.append(el("strong", {textContent: "Expected"}), el("pre", {}, visible(result.expected)));
   }
-  for (const [key, label] of [["input", "Input"], ["expected", "Expected"], ["got", "Got"],
-    ["diagnostics", problems.length ? "Compiler output" : "Diagnostics"]]) {
-    if (!(key in result)) continue;
-    box.append(el("strong", {textContent: label}), el("pre", {textContent:
-      key === "expected" || key === "got" ? JSON.stringify(result[key]) : result[key]}));
+  if ("diagnostics" in result) {
+    box.append(el("strong", {textContent: found.length ? "Compiler output" : "Diagnostics"}),
+      el("pre", {textContent: result.diagnostics}));
   }
-  setPanel(true);
+}
+
+function showResult() {
+  if (result) {
+    setProblems(parseProblems(result.diagnostics));
+    showPane("output");
+  }
+  renderOutput();
+}
+
+/* ---------- Live compile check ---------- */
+
+function editorPayload() {
+  const scratch = models.get(SCRATCH);
+  return {...context, source: currentSource(), ...(scratch ? {scratch: scratch.getValue()} : {})};
+}
+
+function scheduleCheck(delay = 700) {
+  clearTimeout(checkTimer);
+  checkVersion++;
+  checkTimer = setTimeout(runCheck, delay);
+}
+
+async function runCheck() {
+  if (!exercise || !context || submitting || restarting) return;
+  const version = checkVersion;
+  try {
+    const data = await api("check", editorPayload());
+    if (version === checkVersion) setProblems(parseProblems(data.diagnostics));
+  } catch (error) {
+    // Checks are best effort: retry later if the server was busy, stay quiet otherwise.
+    if (version === checkVersion && error.message.includes("in progress")) scheduleCheck(1000);
+  }
+}
+
+/* ---------- Terminal: run the student's own code ---------- */
+
+/** Split an argument line like a shell: spaces separate, quotes group, $'..' understands \n and \t. */
+function parseArgs(text) {
+  const args = [];
+  let current = null;
+  for (let index = 0; index < text.length; index++) {
+    const char = text[index];
+    if (/\s/.test(char)) {
+      if (current !== null) args.push(current);
+      current = null;
+    } else if (char === "$" && text[index + 1] === "'") {
+      current ??= "";
+      index += 2;
+      for (; index < text.length && text[index] !== "'"; index++) {
+        if (text[index] === "\\" && index + 1 < text.length) {
+          const next = text[++index];
+          current += {n: "\n", t: "\t", r: "\r", v: "\v", f: "\f", 0: "\0", e: "\x1b"}[next] ?? next;
+        } else current += text[index];
+      }
+      if (index >= text.length) throw Error("Unclosed $' quote in the arguments.");
+    } else if (char === "'" || char === '"') {
+      current ??= "";
+      for (index++; index < text.length && text[index] !== char; index++) {
+        if (char === '"' && text[index] === "\\" && '"\\$`'.includes(text[index + 1] ?? "")) index++;
+        current += text[index];
+      }
+      if (index >= text.length) throw Error(`Unclosed ${char} quote in the arguments.`);
+    } else if (char === "\\" && index + 1 < text.length) {
+      current = (current ?? "") + text[++index];
+    } else {
+      current = (current ?? "") + char;
+    }
+  }
+  if (current !== null) args.push(current);
+  if (args.some(arg => arg.includes("\0"))) throw Error("Arguments cannot contain a NUL byte.");
+  return args;
+}
+
+function programName() {
+  return exercise?.kind === "program" ? "./" + exercise.files[0].replace(/\.c$/, "") : "./a.out";
+}
+
+function renderTerminal() {
+  const box = $("terminal-output");
+  box.replaceChildren();
+  if (!terminalEntries.length) {
+    box.append(el("p", {className: "placeholder", textContent: exercise?.kind === "function"
+      ? `Write a main() in ${SCRATCH} that calls your function, then press Run. ${SCRATCH} is never graded.`
+      : "Type arguments below and press Run to try your program, like in a shell."}));
+  }
+  for (const entry of terminalEntries) {
+    const block = el("div", {className: "term-entry"},
+      el("div", {className: "term-command"}, `$ ${entry.program} `, el("span", {className: "args", textContent: entry.argsText})));
+    if (entry.pending) block.append(el("div", {className: "term-status", textContent: "Compiling and running…"}));
+    if (entry.error) block.append(el("pre", {className: "term-err", textContent: entry.error}));
+    if (entry.stage === "compile") block.append(el("pre", {className: "term-err", textContent: entry.diagnostics}));
+    if (entry.stdout) block.append(el("pre", {className: "term-out"}, visible(entry.stdout)));
+    if (entry.stderr) block.append(el("pre", {className: "term-err", textContent: entry.stderr}));
+    if (entry.status) {
+      block.append(el("div", {className: `term-status${entry.ok ? "" : " bad"}`, textContent:
+        `[${entry.status}${entry.stage === "run" && !entry.stdout ? " · no output" : ""}${entry.truncated ? " · output truncated" : ""}]`}));
+    }
+    box.append(block);
+  }
+  box.scrollTop = box.scrollHeight;
+}
+
+async function runCode() {
+  if (!exercise || $("workspace").hidden || running || submitting || restarting) return;
+  showPane("terminal");
+  const argsText = $("run-args").value.trim();
+  if (argsText && runHistory.at(-1) !== argsText) runHistory.push(argsText);
+  historyIndex = runHistory.length;
+  const entry = {program: programName(), argsText, pending: true};
+  terminalEntries.push(entry);
+  let args;
+  try {
+    args = parseArgs(argsText);
+  } catch (error) {
+    Object.assign(entry, {pending: false, error: error.message});
+    renderTerminal();
+    return;
+  }
+  running = true;
+  $("run-form").querySelector("button.primary").disabled = true;
+  renderTerminal();
+  const owner = exercise.id;
+  try {
+    await saveDraft();
+    const data = await api("run", {...editorPayload(), args});
+    Object.assign(entry, data);
+    if (data.stage === "compile" && owner === exercise?.id) setProblems(parseProblems(data.diagnostics));
+  } catch (error) {
+    entry.error = error.message;
+  } finally {
+    entry.pending = false;
+    running = false;
+    $("run-form").querySelector("button.primary").disabled = false;
+    renderTerminal();
+  }
+}
+
+function scratchTemplate(item) {
+  const headers = [...item.files, ...Object.keys(item.support || {})].filter(name => name.endsWith(".h"));
+  const name = item.id.replace(/[^\w]/g, "");
+  const prototype = item.description.split("\n").map(line => line.trim())
+    .find(line => new RegExp(`^[A-Za-z_][\\w\\s*]*\\b${name}\\s*\\(.*\\)\\s*;$`).test(line));
+  return [
+    `/* ${SCRATCH}: your own tests. Run (Ctrl+Shift+Enter) compiles it with your`,
+    "   files and runs it. It is never submitted or graded. */",
+    "#include <stdio.h>",
+    ...headers.map(header => `#include "${header}"`),
+    "",
+    prototype ? prototype.replace(/\s+/g, " ").replace(/^(\w+(?:\s+\w+)*?)\s+(\**\w+\s*\()/, "$1\t$2")
+      : "/* Paste the function's prototype from the subject here. */",
+    "",
+    "int\tmain(int argc, char **argv)",
+    "{",
+    "\t(void)argc;",
+    "\t(void)argv;",
+    "\treturn (0);",
+    "}",
+    "",
+  ].join("\n");
 }
 
 /* ---------- Monaco editor ---------- */
@@ -349,6 +614,7 @@ function loadEditor() {
         const {KeyMod, KeyCode} = monaco;
         editor.addCommand(KeyMod.CtrlCmd | KeyCode.KeyS, () => { void saveDraft(); });
         editor.addCommand(KeyMod.CtrlCmd | KeyCode.Enter, () => $("submit").click());
+        editor.addCommand(KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.Enter, () => { void runCode(); });
         editor.addCommand(KeyMod.CtrlCmd | KeyCode.KeyB, toggleSidebar);
         editor.addCommand(KeyMod.CtrlCmd | KeyCode.KeyJ, () => setPanel(document.body.classList.contains("no-panel")));
         editor.onDidChangeCursorPosition(({position}) => {
@@ -448,25 +714,35 @@ async function openEditor(item, version) {
   file = undefined;
   $("files").replaceChildren();
   $("file-tree").replaceChildren();
-  for (const name of [...item.files, ...Object.keys(item.support || {})]) {
-    const editable = item.files.includes(name);
-    const tab = el("button", {type: "button", title: editable ? name : `${name} (read-only)`},
-      icon("file-code"), el("span", {className: "name", textContent: name}));
+  const entries = [...item.files.map(name => ({name, editable: true})),
+    ...Object.keys(item.support || {}).map(name => ({name, editable: false}))];
+  if (item.kind === "function") entries.push({name: SCRATCH, editable: true, scratch: true});
+  for (const {name, editable, scratch} of entries) {
+    const title = scratch ? `${name} (your tests, never graded)` : editable ? name : `${name} (read-only)`;
+    const tab = el("button", {type: "button", title}, icon(scratch ? "beaker" : "file-code"),
+      el("span", {className: "name", textContent: name}));
     tab.setAttribute("role", "tab");
     if (!editable) tab.append(icon("lock"));
-    const entry = el("button", {type: "button", className: "tree-item"},
-      icon("file-code"), el("span", {className: "name", textContent: name}));
+    const entry = el("button", {type: "button", className: "tree-item", title},
+      icon(scratch ? "beaker" : "file-code"), el("span", {className: "name", textContent: name}));
     entry.setAttribute("role", "listitem");
-    if (!editable) entry.append(el("span", {className: "tag", textContent: "read-only"}));
-    const model = monaco.editor.createModel(source[name] || "", "rank02-c");
+    if (!editable || scratch) entry.append(el("span", {className: "tag", textContent: scratch ? "not graded" : "read-only"}));
+    const initial = scratch ? store.get(`scratch.${item.id}`, null) ?? scratchTemplate(item) : source[name] || "";
+    const model = monaco.editor.createModel(initial, "rank02-c");
     model.updateOptions({tabSize: 4, insertSpaces: false});
-    if (editable) {
+    if (scratch) {
+      model.onDidChangeContent(() => {
+        store.set(`scratch.${item.id}`, model.getValue());
+        scheduleCheck();
+      });
+    } else if (editable) {
       model.onDidChangeContent(() => {
         source[name] = model.getValue();
         dirty.add(name);
         updateDirty();
         clearTimeout(draftTimer);
         draftTimer = setTimeout(saveDraft, 250);
+        scheduleCheck();
       });
     }
     models.set(name, model);
@@ -485,7 +761,15 @@ async function openEditor(item, version) {
   $("restart").disabled = submitting || restarting;
   $("status-exercise").textContent = `Level ${item.level} · ${item.name}`;
   $("status-cursor").hidden = false;
+  $("run-program").textContent = programName();
+  if (terminalFor !== `${context.mode}:${item.id}`) {
+    terminalFor = `${context.mode}:${item.id}`;
+    terminalEntries = [];
+  }
+  renderTerminal();
+  setProblems([]);
   showResult();
+  scheduleCheck(0);
   $("workspace").hidden = false;
   editor.layout();
   if (document.body.classList.contains("editor-focused")) editor.focus();
@@ -674,7 +958,12 @@ async function route(keepResult = false, practicePass = "") {
     const editing = !$("workspace").hidden;
     $("command-title").textContent = [editing && exercise.name, modeName, "Exam Rank 02"].filter(Boolean).join(" — ");
     $("statusbar").classList.toggle("idle", !editing);
-    if (!editing) showResult();
+    if (!editing) {
+      clearTimeout(checkTimer);
+      checkVersion++;
+      setProblems([]);
+      renderOutput();
+    }
   } catch (error) {
     if (version === routeVersion) message(error.message);
   }
@@ -724,7 +1013,7 @@ $("submit").addEventListener("click", async () => {
   message();
   result = undefined;
   showResult();
-  setPanel(true);
+  showPane("output");
   try {
     await saveDraft();
     const response = await api("submit", payload);
@@ -764,12 +1053,38 @@ $("focus-editor").addEventListener("click", () => {
   if (enabled) editor.focus();
 });
 $("exercise-filter").addEventListener("input", applyFilter);
+for (const tab of document.querySelectorAll(".panel-tab")) {
+  tab.addEventListener("click", () => showPane(tab.dataset.pane));
+}
+$("cat-e").checked = catE;
+$("cat-e").addEventListener("change", () => {
+  catE = $("cat-e").checked;
+  store.set("catE", catE);
+  renderOutput();
+  renderTerminal();
+});
+$("run-form").addEventListener("submit", event => {
+  event.preventDefault();
+  void runCode();
+});
+$("clear-terminal").addEventListener("click", () => {
+  terminalEntries = [];
+  renderTerminal();
+  $("run-args").focus();
+});
+$("run-args").addEventListener("keydown", event => {
+  if (!["ArrowUp", "ArrowDown"].includes(event.key) || !runHistory.length) return;
+  event.preventDefault();
+  historyIndex = clamp(historyIndex + (event.key === "ArrowUp" ? -1 : 1), 0, runHistory.length);
+  $("run-args").value = runHistory[historyIndex] ?? "";
+});
 $("retry-failed").addEventListener("change", () => route());
 document.addEventListener("keydown", event => {
   if (event.defaultPrevented || !(event.ctrlKey || event.metaKey) || event.altKey) return;
   const key = event.key.toLowerCase();
   if (key === "b") toggleSidebar();
   else if (key === "j" && !$("workspace").hidden) setPanel(document.body.classList.contains("no-panel"));
+  else if (key === "enter" && event.shiftKey && !$("workspace").hidden) void runCode();
   else if (key === "enter" && !$("workspace").hidden) $("submit").click();
   else return;
   event.preventDefault();

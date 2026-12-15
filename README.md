@@ -39,10 +39,14 @@ The page fills the whole browser window and is laid out like VS Code:
 - **Sidebar** shows level progress in an exam, a filterable exercise tree in practice (with pass and fail icons), a submission summary in history, and the open exercise's files. Toggle it with Ctrl+B.
 - **Subject pane** and **editor** sit side by side. Drag the dividers to resize the sidebar, the subject, and the bottom panel; double-click a divider to reset it. Sizes are remembered in the browser.
 - **Editor** is Monaco 0.52.2, served locally from `static/vendor/monaco/`, with the Dracula theme across the editor and the interface, a minimap, bracket pair colors, sticky scroll, and a ruler at column 80. Autocomplete suggests C keywords, identifiers in the current file, and the exercise's allowed functions.
-- **Output panel** shows grading results. Compiler errors and warnings are underlined in the editor, listed in the panel (click one to jump to it), and counted in the status bar. Toggle the panel with Ctrl+J.
+- **Bottom panel** has three tabs. Toggle it with Ctrl+J.
+  - **Output** shows grading results. When output is wrong, expected and actual output appear side by side, with differing lines and characters highlighted.
+  - **Problems** lists compiler errors and warnings. The server checks your files about a second after you stop typing, without running any tests or recording history, and underlines problems in the editor. Click one to jump to it.
+  - **Terminal** compiles and runs your code with arguments you type, like a shell. Quotes group words, `$'\t'` and `$'\n'` insert tabs and newlines, and ↑/↓ recall earlier arguments. Ctrl+Shift+Enter runs from the editor. Function exercises get an extra `test.c` tab for your own `main()`. It starts with the subject's prototype, is saved in the browser, and is never submitted or graded.
+  - The **cat -e** switch shows invisible characters in Output and Terminal: `$` at line ends and `^I` for tabs.
 - **Status bar** shows the mode, exercise, problem count, and cursor position. It turns red in the last 10 minutes of an exam.
 
-Shortcuts: Ctrl+Enter submits, Ctrl+S saves the draft, and the focus button hides everything except the editor and panel. Use ⌘ in place of Ctrl on Mac.
+Shortcuts: Ctrl+Enter submits, Ctrl+Shift+Enter runs in the terminal, Ctrl+S saves the draft, and the focus button hides everything except the editor and panel. Use ⌘ in place of Ctrl on Mac.
 
 ## Grading
 
@@ -56,7 +60,7 @@ Before running tests, the grader uses `nm` to compare the submission's external 
 python -m unittest
 ```
 
-The tests cover the API, exam flow, corrupt progress recovery, and the grader (pass, wrong output, compile errors, forbidden functions, timeouts, crashes, and Valgrind). Grader tests are skipped when gcc or nm is missing.
+The tests cover the API, exam flow, corrupt progress recovery, the live check and terminal runs, and the grader (pass, wrong output, compile errors, forbidden functions, timeouts, crashes, and Valgrind). Grader tests are skipped when gcc or nm is missing.
 
 ## Project structure
 
@@ -67,7 +71,7 @@ Exam/
 ├── grading/
 │   ├── cases.py         Private function and program fixtures
 │   ├── limits.py        Child process resource limits
-│   └── runner.py        GCC, test execution, and Valgrind
+│   └── runner.py        GCC, live checks, terminal runs, test execution, and Valgrind
 ├── static/
 │   ├── index.html       Workbench layout
 │   ├── style.css        VS Code-style layout, Dracula colors

@@ -114,15 +114,19 @@
         </div>
 
         <div class="sash sash-h" data-resize="panel" role="separator" aria-orientation="horizontal" aria-label="Resize panel"></div>
-        <section id="panel" aria-label="Grading output">
-          <div class="panel-tabs">
-            <span class="panel-tab active">Output</span>
-            <span class="panel-tab">Problems <span id="problem-count" class="badge" hidden></span></span>
+        <section id="panel" aria-label="Output, problems, and terminal">
+          <div class="panel-tabs" role="tablist">
+            <button type="button" class="panel-tab" role="tab" data-pane="output" aria-selected="true">Output</button>
+            <button type="button" class="panel-tab" role="tab" data-pane="problems" aria-selected="false">Problems <span id="problem-count" class="badge" hidden></span></button>
+            <button type="button" class="panel-tab" role="tab" data-pane="terminal" aria-selected="false">Terminal</button>
             <span class="spacer"></span>
+            <label class="cat-e" title="Show invisible characters like cat -e: $ at line ends, ^I for tabs"><input type="checkbox" id="cat-e" checked> cat -e</label>
             <details id="editor-help">
               <summary title="Editor shortcuts"><span class="ci ci-info"></span><span class="sr">Editor shortcuts</span></summary>
               <ul>
                 <li><kbd>Ctrl</kbd>+<kbd>Enter</kbd> submit</li>
+                <li><kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Enter</kbd> run in terminal</li>
+                <li><kbd>↑</kbd>/<kbd>↓</kbd> in the terminal: previous arguments</li>
                 <li><kbd>Ctrl</kbd>+<kbd>S</kbd> save draft</li>
                 <li><kbd>Ctrl</kbd>+<kbd>B</kbd> toggle sidebar</li>
                 <li><kbd>Ctrl</kbd>+<kbd>J</kbd> toggle panel</li>
@@ -137,7 +141,17 @@
             </details>
             <button id="toggle-panel" type="button" class="icon" title="Hide panel (Ctrl+J)"><span class="ci ci-close"></span><span class="sr">Hide panel</span></button>
           </div>
-          <div id="result" aria-live="polite"></div>
+          <div id="result" class="pane" data-pane="output" aria-live="polite"></div>
+          <div id="problems" class="pane" data-pane="problems" hidden></div>
+          <div id="terminal" class="pane" data-pane="terminal" hidden>
+            <div id="terminal-output" aria-live="polite"></div>
+            <form id="run-form" class="run-line">
+              <label for="run-args" class="prompt">$ <span id="run-program">./a.out</span></label>
+              <input id="run-args" autocomplete="off" spellcheck="false" placeholder='arguments, e.g. "hello world" 42'>
+              <button class="primary" title="Compile and run (Ctrl+Shift+Enter)"><span class="ci ci-play"></span> Run</button>
+              <button id="clear-terminal" type="button" class="icon" title="Clear terminal"><span class="ci ci-clear-all"></span><span class="sr">Clear terminal</span></button>
+            </form>
+          </div>
         </section>
       </section>
 

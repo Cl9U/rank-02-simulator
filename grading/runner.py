@@ -14,6 +14,11 @@ from .cases import PROGRAMS, FUNCTIONS
 # Address-space cap for the submission itself. gcc and Valgrind run without it:
 # Valgrind reserves far more virtual memory than the program under test uses.
 SUBMISSION_MEMORY = 512 * 2**20
+FLAGS = ["-std=c11", "-Wall", "-Wextra", "-Werror"]
+# Ungraded file where the student writes a main() to try out a function exercise.
+SCRATCH = "test.c"
+RUN_TIMEOUT = 5
+OUTPUT_LIMIT = 131072
 
 
 def run(command, directory, timeout, memory=None):
@@ -37,7 +42,7 @@ def run(command, directory, timeout, memory=None):
                     pass
             out.seek(0)
             err.seek(0)
-            return status, out.read(131072), err.read(8192)
+            return status, out.read(OUTPUT_LIMIT), err.read(8192)
 
 
 def failure(detail, **fields):
@@ -58,6 +63,59 @@ def output_excerpt(output, position):
     )
 
 
+def write_files(directory, exercise, source, scratch=None):
+    """Write support headers, the student's files, and the optional scratch file. Return the .c inputs."""
+    files = exercise["files"]
+    if isinstance(source, str):
+        source = {files[0]: source}
+    extra = {SCRATCH: scratch} if scratch is not None else {}
+    for filename, code in (exercise.get("support", {}) | source | extra).items():
+        (directory / filename).write_text(code)
+    return [filename for filename in files if filename.endswith(".c")] + list(extra)
+
+
+def require_compiler():
+    compiler = shutil.which("gcc")
+    if not compiler:
+        raise RuntimeError("gcc is required")
+    return compiler
+
+
+def check(exercise, source, scratch=None):
+    """Compile without linking or running anything, for live diagnostics in the editor."""
+    compiler = require_compiler()
+    with TemporaryDirectory(prefix="rank02-check-") as folder:
+        directory = Path(folder)
+        output = []
+        for filename in write_files(directory, exercise, source, scratch):
+            status, _, stderr = run([compiler, *FLAGS, "-fsyntax-only", filename], directory, 10)
+            output.append(f"{filename}: check timed out\n" if status is None else stderr.decode(errors="replace"))
+        return {"diagnostics": "".join(output)}
+
+
+def execute(exercise, source, args, scratch=None):
+    """Build the student's files (plus the scratch file) and run them with their own arguments."""
+    compiler = require_compiler()
+    with TemporaryDirectory(prefix="rank02-run-") as folder:
+        directory = Path(folder)
+        inputs = write_files(directory, exercise, source, scratch)
+        status, _, stderr = run([compiler, *FLAGS, *inputs, "-o", "a.out"], directory, 15)
+        if status != 0:
+            return {"stage": "compile", "ok": False, "status": "Compilation failed",
+                    "diagnostics": "Compilation timed out" if status is None else stderr.decode(errors="replace")}
+        status, output, errors = run(["./a.out", *args], directory, RUN_TIMEOUT, SUBMISSION_MEMORY)
+        if status is None:
+            summary = f"Timed out ({RUN_TIMEOUT} seconds)"
+        elif status < 0:
+            summary = f"Crashed ({signal.Signals(-status).name})"
+        else:
+            summary = f"Exited with status {status}"
+        return {"stage": "run", "ok": status == 0, "status": summary,
+                "stdout": output.decode(errors="backslashreplace"),
+                "stderr": errors.decode(errors="backslashreplace"),
+                "truncated": len(output) == OUTPUT_LIMIT}
+
+
 def grade(exercise, source):
     name = exercise["id"]
     fixture = exercise.get("fixture", name)
@@ -67,12 +125,7 @@ def grade(exercise, source):
         raise RuntimeError("gcc and nm (binutils) are required")
     with TemporaryDirectory(prefix="rank02-") as folder:
         directory = Path(folder)
-        files = exercise["files"]
-        if isinstance(source, str):
-            source = {files[0]: source}
-        for filename, code in (exercise.get("support", {}) | source).items():
-            (directory / filename).write_text(code)
-        inputs = [filename for filename in files if filename.endswith(".c")]
+        inputs = write_files(directory, exercise, source)
         if fixture in FUNCTIONS:
             preamble, cases = FUNCTIONS[fixture]
             branches = "\n".join(
@@ -90,7 +143,7 @@ def grade(exercise, source):
         else:
             checks = [(args, json.dumps(args), expected) for args, expected in PROGRAMS[fixture]]
 
-        flags = [compiler, "-std=c11", "-Wall", "-Wextra", "-Werror"]
+        flags = [compiler, *FLAGS]
         objects = []
         for filename in inputs:
             obj = Path(filename).with_suffix(".o").name
@@ -109,7 +162,7 @@ def grade(exercise, source):
         status, undefined, _ = run(
             [symbol_tool, "--format=posix", "--undefined-only", checked_object], directory, 10,
         )
-        if status != 0 or len(undefined) == 131072:
+        if status != 0 or len(undefined) == OUTPUT_LIMIT:
             raise RuntimeError("Could not check the submission's external functions")
         allowed = {name.strip() for name in exercise["allowed"].split(",") if name.strip() != "None"}
         compiler_symbols = {"_GLOBAL_OFFSET_TABLE_", "__stack_chk_fail", "__stack_chk_fail_local"}
@@ -166,5 +219,6 @@ def grade(exercise, source):
                         return failure("Valgrind check timed out" if vg_status is None else
                                        "Valgrind check failed to run", input=label)
                 continue
-            return failure("Test failed", input=label, expected=expected[:2000], got=got)
+            # The program did not finish normally, so there is no output to compare.
+            return failure(got, input=label, expected=expected[:2000])
         return {"status": "PASS"}
